@@ -126,6 +126,10 @@ runtime configuration; reconnect them and verify the new behavior.
 
 ## Allocate a static budget before enabling both schedulers
 
+This split applies when both hosts send GTM requests. After the `.ai` cutover,
+verify zero `google_attempt` events there before applying the full hosted budget
+to `.io`. Restore separate shares before allowing GTM traffic from `.ai` again.
+
 Separate namespaces do not form one scheduler. `GTM_QUOTA_PROJECT_ID` selects an
 object inside each namespace; it does not change Google's quota attribution or
 join the two queues. Use the verified production project ID on both hosts, but
