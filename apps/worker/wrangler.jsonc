@@ -114,7 +114,6 @@
       "vars": {
         "SHOW_HOST_NOTICE": "false",
         "GTM_SNAPSHOT_CACHE_ENABLED": "true",
-        // .ai stops running GTM tools at cutover, so .io takes the hosted budget.
         "GTM_REQUEST_SCHEDULER_ENABLED": "true",
         "GTM_QUOTA_PROJECT_ID": "gtm-mcp",
         "GTM_REQUEST_INTERVAL_MS": "1250",
