@@ -126,6 +126,29 @@ runtime configuration; reconnect them and verify the new behavior.
 
 ## Allocate a static budget before enabling both schedulers
 
+### After the `.ai` cutover
+
+Verify that a GTM tool call on `.ai` returns the move notice and check for zero
+`google_attempt` events in its Analytics Engine dataset. Confirm the effective
+project rate and remaining daily capacity, including other quota consumers,
+before deploying the `.io` budget through `Release to Production` with
+`environment=io`. The hosted budget of 48 requests per minute leaves 20% nominal
+headroom against the project rate of 60 requests per minute recorded for the
+rollout.
+
+Compare `.io` queue rejections, queue wait times, and Google quota errors before
+and after deployment. Check daily usage in GCP because the scheduler paces
+requests across seconds and has no daily limit.
+
+The default `vars.GTM_REQUEST_INTERVAL_MS` sets the fallback pacing for `.ai`.
+Before restoring GTM traffic on `.ai`, recheck the project quotas and choose
+separate shares. The prior equal split uses 2500 ms on each host. Deploy the
+reduced `.io` share through `Release to Production` with `environment=io` and
+verify it is active before merging the `.ai` reactivation. A merge to `main`
+deploys `.ai`.
+
+### When both hosts send GTM requests
+
 Separate namespaces do not form one scheduler. `GTM_QUOTA_PROJECT_ID` selects an
 object inside each namespace; it does not change Google's quota attribution or
 join the two queues. Use the verified production project ID on both hosts, but

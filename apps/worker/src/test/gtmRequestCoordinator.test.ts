@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createErrorResponse,
+  GTM_REQUEST_DEADLINE_MS,
   GtmSchedulingError,
   type GtmRequestScheduler,
 } from "google-tag-manager-mcp-core";
 import { GtmRequestCoordinator } from "../GtmRequestCoordinator";
 import { createHostedGtmScheduler } from "../createHostedGtmScheduler";
+import { wranglerConfig } from "./wranglerConfig";
 
 function station(overrides: Partial<Env> = {}): {
   state: DurableObjectState;
@@ -316,6 +318,23 @@ describe("hosted project coordinator", () => {
     });
     expect(await (await reserve(object)).json()).toEqual({ error: "full" });
     expect(stored.get("nextAt")).toBe(100);
+  });
+
+  it("admits a burst of twelve .io requests within the request deadline", async () => {
+    vi.useFakeTimers({ now: 0 });
+    const ioVars = wranglerConfig.env.io.vars;
+    const { state, env } = station({
+      GTM_REQUEST_INTERVAL_MS: ioVars?.GTM_REQUEST_INTERVAL_MS,
+      GTM_REQUEST_MAX_PENDING: ioVars?.GTM_REQUEST_MAX_PENDING,
+    });
+    const object = new GtmRequestCoordinator(state, env);
+    const responses = await Promise.all(
+      Array.from({ length: 12 }, () =>
+        reserve(object, GTM_REQUEST_DEADLINE_MS),
+      ),
+    );
+
+    expect(responses.map(({ status }) => status)).toEqual(Array(12).fill(200));
   });
 
   it("uses the project key for different runtime instances and never sends credentials to the coordinator", async () => {
