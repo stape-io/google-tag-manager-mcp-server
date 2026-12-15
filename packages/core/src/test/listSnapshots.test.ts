@@ -447,7 +447,7 @@ describe("snapshot correctness", () => {
     const client = await open();
     await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     await client.callTool({
-      name: "gtm_folder",
+      name: "gtm_folder_read",
       arguments: { ...listArgs, action: "entities", folderId: "5" },
     });
     await client.callTool({ name: "gtm_tag_read", arguments: listArgs });

@@ -70,12 +70,8 @@ const ADDITIVE_ACTIONS: string[] = [];
 // Migration state: shrinks to empty as tools are split or renamed.
 const NOT_YET_SPLIT = new Set([
   "gtm_account",
-  "gtm_built_in_variable",
   "gtm_container",
   "gtm_environment",
-  "gtm_folder",
-  "gtm_gtag_config",
-  "gtm_template",
   "gtm_user_permission",
   "gtm_version",
   "gtm_workspace",
@@ -88,6 +84,40 @@ const SPLIT_TOOLS: Array<{
   write: string[];
   args: Record<string, string>;
 }> = [
+  {
+    old: "gtm_folder",
+    read: ["get", "list", "entities"],
+    write: ["create", "update", "remove", "revert", "moveEntitiesToFolder"],
+    args: { accountId: "1", containerId: "1", workspaceId: "1", folderId: "1" },
+  },
+  {
+    old: "gtm_template",
+    read: ["get", "list"],
+    write: ["create", "update", "remove", "revert", "importFromGallery"],
+    args: {
+      accountId: "1",
+      containerId: "1",
+      workspaceId: "1",
+      templateId: "1",
+    },
+  },
+  {
+    old: "gtm_built_in_variable",
+    read: ["list"],
+    write: ["create", "remove", "revert"],
+    args: { accountId: "1", containerId: "1", workspaceId: "1" },
+  },
+  {
+    old: "gtm_gtag_config",
+    read: ["get", "list"],
+    write: ["create", "update", "remove"],
+    args: {
+      accountId: "1",
+      containerId: "1",
+      workspaceId: "1",
+      gtagConfigId: "1",
+    },
+  },
   {
     old: "gtm_tag",
     read: ["get", "list"],

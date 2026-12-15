@@ -120,7 +120,13 @@
     "title": "Check GTM sign-in status"
   },
   {
-    "description": "Performs all built-in variable operations: create, list, remove, revert. The 'list' action returns up to itemsPerPage items per page.",
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Reads GTM built-in variables (list). Never changes anything. The 'list' action returns up to itemsPerPage items per page.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
@@ -129,12 +135,9 @@
           "type": "string"
         },
         "action": {
-          "description": "The built-in variable operation to perform. Must be one of: 'create', 'list', 'remove', 'revert'.",
+          "description": "The GTM built-in variable read to perform. Must be one of: 'list'.",
           "enum": [
-            "create",
-            "list",
-            "remove",
-            "revert"
+            "list"
           ],
           "type": "string"
         },
@@ -156,15 +159,59 @@
           "type": "number"
         },
         "pageToken": {
-          "description": "A token for pagination. Optional for 'list' action.",
+          "description": "A token for pagination. Optional.",
+          "type": "string"
+        },
+        "workspaceId": {
+          "description": "The unique ID of the GTM Workspace containing the built-in variable.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "accountId",
+        "containerId",
+        "workspaceId"
+      ],
+      "type": "object"
+    },
+    "name": "gtm_built_in_variable_read",
+    "title": "Read GTM built-in variables"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Changes GTM built-in variables (create, remove, revert). Use gtm_built_in_variable_read to look them up first.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accountId": {
+          "description": "The unique ID of the GTM Account containing the built-in variable.",
+          "type": "string"
+        },
+        "action": {
+          "description": "The GTM built-in variable change to make. Must be one of: 'create', 'remove', 'revert'.",
+          "enum": [
+            "create",
+            "remove",
+            "revert"
+          ],
+          "type": "string"
+        },
+        "containerId": {
+          "description": "The unique ID of the GTM Container containing the built-in variable.",
           "type": "string"
         },
         "type": {
-          "description": "The built-in variable type. Required for 'revert' and 'remove' actions.",
+          "description": "The built-in variable type. Required for 'revert' action.",
           "type": "string"
         },
         "types": {
-          "description": "Array of built-in variable types. Optional for 'list' action.",
+          "description": "Array of built-in variable types. Required for 'create' and 'remove' actions.",
           "items": {
             "type": "string"
           },
@@ -183,7 +230,8 @@
       ],
       "type": "object"
     },
-    "name": "gtm_built_in_variable"
+    "name": "gtm_built_in_variable_write",
+    "title": "Edit GTM built-in variables"
   },
   {
     "annotations": {
@@ -720,7 +768,13 @@
     "name": "gtm_environment"
   },
   {
-    "description": "Performs all folder operations: create, get, list, update, remove, revert, entities, moveEntitiesToFolder. The 'list' action returns up to 50 items per page.",
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Reads GTM folders (get, list, entities). Never changes anything. The 'list' action returns up to 50 items per page.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
@@ -729,15 +783,73 @@
           "type": "string"
         },
         "action": {
-          "description": "The folder operation to perform. Must be one of: 'create', 'get', 'list', 'update', 'remove', 'revert', 'entities', 'moveEntitiesToFolder'.",
+          "description": "The GTM folder read to perform. Must be one of: 'get', 'list', 'entities'.",
           "enum": [
-            "create",
             "get",
             "list",
+            "entities"
+          ],
+          "type": "string"
+        },
+        "containerId": {
+          "description": "The unique ID of the GTM Container containing the folder.",
+          "type": "string"
+        },
+        "folderId": {
+          "description": "The unique ID of the GTM Folder. Required for 'get' and 'entities' actions.",
+          "type": "string"
+        },
+        "itemsPerPage": {
+          "default": 50,
+          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "number"
+        },
+        "page": {
+          "default": 1,
+          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
+          "minimum": 1,
+          "type": "number"
+        },
+        "workspaceId": {
+          "description": "The unique ID of the GTM Workspace containing the folder.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "accountId",
+        "containerId",
+        "workspaceId"
+      ],
+      "type": "object"
+    },
+    "name": "gtm_folder_read",
+    "title": "Read GTM folders"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Changes GTM folders (create, update, remove, revert, moveEntitiesToFolder). Use gtm_folder_read to look them up first.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accountId": {
+          "description": "The unique ID of the GTM Account containing the folder.",
+          "type": "string"
+        },
+        "action": {
+          "description": "The GTM folder change to make. Must be one of: 'create', 'update', 'remove', 'revert', 'moveEntitiesToFolder'.",
+          "enum": [
+            "create",
             "update",
             "remove",
             "revert",
-            "entities",
             "moveEntitiesToFolder"
           ],
           "type": "string"
@@ -747,7 +859,7 @@
           "type": "string"
         },
         "createOrUpdateConfig": {
-          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM Folder resource, except IDs. 'update' replaces the entire folder — any field omitted here is deleted. Always run 'get' first and send back the complete object with your modifications applied.",
+          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM Folder resource, except IDs. 'update' replaces the entire folder — any field omitted here is deleted. Always read it with gtm_folder_read first and send back the complete object with your modifications applied.",
           "properties": {
             "name": {
               "description": "Folder display name.",
@@ -769,21 +881,8 @@
           "type": "string"
         },
         "folderId": {
-          "description": "The unique ID of the GTM Folder. Required for 'get', 'update', 'remove', 'revert', 'entities', and 'moveEntitiesToFolder' actions.",
+          "description": "The unique ID of the GTM Folder. Required for 'update', 'remove', 'revert', and 'moveEntitiesToFolder' actions.",
           "type": "string"
-        },
-        "itemsPerPage": {
-          "default": 50,
-          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
-          "maximum": 50,
-          "minimum": 1,
-          "type": "number"
-        },
-        "page": {
-          "default": 1,
-          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
-          "minimum": 1,
-          "type": "number"
         },
         "tagId": {
           "description": "The tags to be moved to the folder. Required for 'moveEntitiesToFolder' action.",
@@ -819,10 +918,77 @@
       ],
       "type": "object"
     },
-    "name": "gtm_folder"
+    "name": "gtm_folder_write",
+    "title": "Edit GTM folders"
   },
   {
-    "description": "Performs all Google tag config operations: create, get, list, update, remove. The 'list' action returns up to itemsPerPage items per page.",
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Reads GTM Google tag configs (get, list). Never changes anything. The 'list' action returns up to itemsPerPage items per page.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accountId": {
+          "description": "The unique ID of the GTM Account containing the Google tag config.",
+          "type": "string"
+        },
+        "action": {
+          "description": "The GTM Google tag config read to perform. Must be one of: 'get', 'list'.",
+          "enum": [
+            "get",
+            "list"
+          ],
+          "type": "string"
+        },
+        "containerId": {
+          "description": "The unique ID of the GTM Container containing the Google tag config.",
+          "type": "string"
+        },
+        "gtagConfigId": {
+          "description": "The unique ID of the Google tag config. Required for 'get'.",
+          "type": "string"
+        },
+        "itemsPerPage": {
+          "default": 50,
+          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "number"
+        },
+        "page": {
+          "default": 1,
+          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
+          "minimum": 1,
+          "type": "number"
+        },
+        "workspaceId": {
+          "description": "The unique ID of the GTM Workspace containing the Google tag config.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "accountId",
+        "containerId",
+        "workspaceId"
+      ],
+      "type": "object"
+    },
+    "name": "gtm_gtag_config_read",
+    "title": "Read GTM Google tag configs"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Changes GTM Google tag configs (create, update, remove). Use gtm_gtag_config_read to look them up first.",
     "inputSchema": {
       "$defs": {
         "__schema0": {
@@ -868,11 +1034,9 @@
           "type": "string"
         },
         "action": {
-          "description": "The Google tag config operation to perform. Must be one of: 'create', 'get', 'list', 'update', 'remove'.",
+          "description": "The GTM Google tag config change to make. Must be one of: 'create', 'update', 'remove'.",
           "enum": [
             "create",
-            "get",
-            "list",
             "update",
             "remove"
           ],
@@ -883,7 +1047,7 @@
           "type": "string"
         },
         "createOrUpdateConfig": {
-          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the Google tag config resource, except IDs. 'update' replaces the entire Google tag config — any field omitted here is deleted. Always run 'get' first and send back the complete object with your modifications applied.",
+          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the Google tag config resource, except IDs. 'update' replaces the entire Google tag config — any field omitted here is deleted. Always read it with gtm_gtag_config_read first and send back the complete object with your modifications applied.",
           "properties": {
             "parameter": {
               "description": "The Google tag config's parameters.",
@@ -908,21 +1072,8 @@
           "type": "string"
         },
         "gtagConfigId": {
-          "description": "The unique ID of the Google tag config. Required for 'get', 'update', and 'remove' actions.",
+          "description": "The unique ID of the Google tag config. Required for 'update' and 'remove' actions.",
           "type": "string"
-        },
-        "itemsPerPage": {
-          "default": 50,
-          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
-          "maximum": 50,
-          "minimum": 1,
-          "type": "number"
-        },
-        "page": {
-          "default": 1,
-          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
-          "minimum": 1,
-          "type": "number"
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the Google tag config.",
@@ -937,7 +1088,8 @@
       ],
       "type": "object"
     },
-    "name": "gtm_gtag_config"
+    "name": "gtm_gtag_config_write",
+    "title": "Edit GTM Google tag configs"
   },
   {
     "annotations": {
@@ -1265,7 +1417,73 @@
     "title": "Edit GTM tags"
   },
   {
-    "description": "Performs all GTM custom template operations: create, get, list, update, remove, revert, importFromGallery. 'importFromGallery' adds a Community Template Gallery template (github.com/<galleryOwner>/<galleryRepository>) to the workspace; the template must support the container's type (web or server). The 'list' action returns up to itemsPerPage items per page.",
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Reads GTM custom templates (get, list). Never changes anything. The 'list' action returns up to itemsPerPage items per page.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accountId": {
+          "description": "The unique ID of the GTM Account containing the custom template.",
+          "type": "string"
+        },
+        "action": {
+          "description": "The GTM custom template read to perform. Must be one of: 'get', 'list'.",
+          "enum": [
+            "get",
+            "list"
+          ],
+          "type": "string"
+        },
+        "containerId": {
+          "description": "The unique ID of the GTM Container containing the custom template.",
+          "type": "string"
+        },
+        "itemsPerPage": {
+          "default": 20,
+          "description": "Number of items to return per page (1-20). Default: 20. Use lower values if experiencing response issues.",
+          "maximum": 20,
+          "minimum": 1,
+          "type": "number"
+        },
+        "page": {
+          "default": 1,
+          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
+          "minimum": 1,
+          "type": "number"
+        },
+        "templateId": {
+          "description": "The unique ID of the GTM custom template. Required for 'get'.",
+          "type": "string"
+        },
+        "workspaceId": {
+          "description": "The unique ID of the GTM Workspace containing the custom template.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "accountId",
+        "containerId",
+        "workspaceId"
+      ],
+      "type": "object"
+    },
+    "name": "gtm_template_read",
+    "title": "Read GTM custom templates"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false
+    },
+    "description": "Changes GTM custom templates (create, update, remove, revert, importFromGallery). Use gtm_template_read to look them up first. 'importFromGallery' adds a Community Template Gallery template (github.com/<galleryOwner>/<galleryRepository>) to the workspace; the template must support the container's type (web or server).",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
@@ -1278,11 +1496,9 @@
           "type": "boolean"
         },
         "action": {
-          "description": "The GTM custom template operation to perform. Must be one of: 'create', 'get', 'list', 'update', 'remove', 'revert', 'importFromGallery'.",
+          "description": "The GTM custom template change to make. Must be one of: 'create', 'update', 'remove', 'revert', 'importFromGallery'.",
           "enum": [
             "create",
-            "get",
-            "list",
             "update",
             "remove",
             "revert",
@@ -1295,7 +1511,7 @@
           "type": "string"
         },
         "createOrUpdateConfig": {
-          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM custom template resource, except IDs. 'update' replaces the entire custom template — any field omitted here is deleted. Always run 'get' first and send back the complete object with your modifications applied.",
+          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM custom template resource, except IDs. 'update' replaces the entire custom template — any field omitted here is deleted. Always read it with gtm_template_read first and send back the complete object with your modifications applied.",
           "properties": {
             "galleryReference": {
               "description": "A reference to the Community Template Gallery entry.",
@@ -1366,21 +1582,8 @@
           "description": "Commit SHA of the gallery template version to import. Defaults to the latest version. Only used by 'importFromGallery' action.",
           "type": "string"
         },
-        "itemsPerPage": {
-          "default": 20,
-          "description": "Number of items to return per page (1-20). Default: 20. Use lower values if experiencing response issues.",
-          "maximum": 20,
-          "minimum": 1,
-          "type": "number"
-        },
-        "page": {
-          "default": 1,
-          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
-          "minimum": 1,
-          "type": "number"
-        },
         "templateId": {
-          "description": "The unique ID of the GTM custom template. Required for 'get', 'update', 'remove', and 'revert' actions.",
+          "description": "The unique ID of the GTM custom template. Required for 'update', 'remove', and 'revert' actions.",
           "type": "string"
         },
         "workspaceId": {
@@ -1396,7 +1599,8 @@
       ],
       "type": "object"
     },
-    "name": "gtm_template"
+    "name": "gtm_template_write",
+    "title": "Edit GTM custom templates"
   },
   {
     "annotations": {

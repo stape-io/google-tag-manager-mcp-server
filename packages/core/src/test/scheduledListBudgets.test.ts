@@ -67,7 +67,7 @@ it.each([true, false])(
   },
 );
 
-it.each(["gtm_folder", "gtm_version_header"])(
+it.each(["gtm_folder_read", "gtm_version_header"])(
   "allows %s pagination beyond the ordinary call budget",
   async (name) => {
     const runtime = createGtmRuntime({
@@ -84,7 +84,7 @@ it.each(["gtm_folder", "gtm_version_header"])(
       entered();
       const page = Number(new URL(call.url).searchParams.get("pageToken") || 0);
       return json({
-        [name === "gtm_folder" ? "folder" : "containerVersionHeader"]: [
+        [name === "gtm_folder_read" ? "folder" : "containerVersionHeader"]: [
           { name: String(page) },
         ],
         ...(page < 7 ? { nextPageToken: String(page + 1) } : {}),

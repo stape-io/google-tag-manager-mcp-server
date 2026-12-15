@@ -21,7 +21,7 @@ describe("gtm_template importFromGallery", () => {
     google.respond = (): Response =>
       json({ templateId: "42", name: "Facebook CAPI" });
 
-    const { isError, text } = await google.callTool("gtm_template", {
+    const { isError, text } = await google.callTool("gtm_template_write", {
       ...args,
       gallerySha: "abc123",
       acknowledgePermissions: true,
@@ -56,7 +56,7 @@ describe("gtm_template importFromGallery", () => {
       { acknowledgePermissions: true, galleryRepository: undefined },
     ],
   ])("refuses without calling Google when %s", async (_, overrides) => {
-    const { isError } = await google.callTool("gtm_template", {
+    const { isError } = await google.callTool("gtm_template_write", {
       ...args,
       ...overrides,
     });

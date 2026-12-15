@@ -26,7 +26,7 @@ Consistent names make containers auditable and searchable. A widely used pattern
 
 Rules of thumb:
 - Keep IDs, keys and measurement IDs in Constant variables, not hard-coded in every tag.
-- Group related tags, triggers and variables with \`gtm_folder\` (e.g. one folder per vendor).
+- Group related tags, triggers and variables with \`gtm_folder_write\` 'moveEntitiesToFolder' (e.g. one folder per vendor).
 - Name workspaces and versions after the change they carry ("Add purchase tracking", ticket ID), never "test" or "new".
 - Use the entity 'notes' field for why, not what.`,
 
@@ -66,7 +66,7 @@ Deliver it as a table: event | trigger | parameters | destinations | consent | s
 
 - Consent types: 'ad_storage', 'analytics_storage', 'ad_user_data', 'ad_personalization' (the last two required by Google for EEA traffic), plus 'functionality_storage', 'personalization_storage', 'security_storage'.
 - The consent default must be set before any tag reads it: fire the CMP / default-consent tag on the "Consent Initialization - All Pages" trigger, and update consent from the CMP when the user chooses.
-- Prefer a CMP's Community Gallery template (\`gtm_template\` 'importFromGallery') over Custom HTML.
+- Prefer a CMP's Community Gallery template (\`gtm_template_write\` 'importFromGallery') over Custom HTML.
 - Google tags (Google tag, GA4, Google Ads, Floodlight) have built-in consent checks and adapt to consent state. Non-Google tags do not — give them additional consent checks: tag 'consentSettings' with consentStatus "needed" and the required consent types.
 - Basic mode: tags don't load until consent is granted. Advanced mode: Google tags load with consent denied and send cookieless pings for modelling. Choose with the user/legal team; don't switch silently.
 - Audit: every non-Google tag should have consentSettings other than "notSet"; Google tags rely on their built-in checks.`,
