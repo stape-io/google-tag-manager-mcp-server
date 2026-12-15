@@ -21,7 +21,7 @@ const request: GtmSnapshotRequest = {
   token: "fake",
   namespace: "",
   fresh: false,
-  call: { tool: "gtm_tag", action: "list", callId: "first" },
+  call: { tool: "gtm_tag_read", action: "list", callId: "first" },
 };
 const harnesses: McpHarness[] = [];
 afterEach(async () => {
@@ -53,7 +53,7 @@ it.each([false, true])(
       });
     };
     const args = {
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: {
         action: "list",
         accountId: "1",

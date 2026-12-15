@@ -19,7 +19,7 @@ const request: GtmSnapshotRequest = {
   token: "fake",
   namespace: "",
   fresh: false,
-  call: { tool: "gtm_tag", action: "list", callId: "first" },
+  call: { tool: "gtm_tag_read", action: "list", callId: "first" },
 };
 const harnesses: McpHarness[] = [];
 afterEach(async () => {
@@ -52,7 +52,7 @@ it.each([true, false])(
       scheduler: new LocalGtmRequestScheduler(),
     });
     const list = runtime
-      .startCall(auth, "gtm_tag", "list")
+      .startCall(auth, "gtm_tag_read", "list")
       .listPage(path, false, 1, 20);
     await started;
     await vi.advanceTimersByTimeAsync(30_000);
@@ -60,7 +60,7 @@ it.each([true, false])(
     expect(times).toEqual([0, 4100, 8200, 12300, 16400, 20500, 24600, 28700]);
     if (enabled) {
       await runtime
-        .startCall(auth, "gtm_tag", "list")
+        .startCall(auth, "gtm_tag_read", "list")
         .listPage(path, false, 1, 20);
       expect(api.calls).toHaveLength(8);
     }

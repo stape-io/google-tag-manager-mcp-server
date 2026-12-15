@@ -11,7 +11,7 @@ const request = (client: string): GtmSnapshotRequest => ({
   token: `credential-${client}`,
   namespace: client,
   fresh: false,
-  call: { tool: "gtm_tag", action: "list", callId: client },
+  call: { tool: "gtm_tag_read", action: "list", callId: client },
 });
 afterEach(() => vi.useRealTimers());
 it("invalidates every credential/client sharing a backend and bypasses reads during a write", async () => {

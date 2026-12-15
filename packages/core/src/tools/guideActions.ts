@@ -32,7 +32,7 @@ Rules of thumb:
 
   audit: `# Container audit checklist
 
-Gather data read-only first: \`gtm_version\` 'live' (summary, then 'resourceType' pages for tags/triggers/variables), or the \`gtm_tag\` / \`gtm_trigger\` / \`gtm_variable\` 'list' actions on a workspace.
+Gather data read-only first: \`gtm_version\` 'live' (summary, then 'resourceType' pages for tags/triggers/variables), or the 'list' actions of \`gtm_tag_read\` / \`gtm_trigger\` / \`gtm_variable\` on a workspace.
 
 Check for:
 1. Unused items: triggers no tag references (firingTriggerId/blockingTriggerId), variables no tag, trigger or variable references ({{Variable Name}}).

@@ -76,7 +76,6 @@ const NOT_YET_SPLIT = new Set([
   "gtm_environment",
   "gtm_folder",
   "gtm_gtag_config",
-  "gtm_tag",
   "gtm_template",
   "gtm_transformation",
   "gtm_trigger",
@@ -93,7 +92,14 @@ const SPLIT_TOOLS: Array<{
   read: string[];
   write: string[];
   args: Record<string, string>;
-}> = [];
+}> = [
+  {
+    old: "gtm_tag",
+    read: ["get", "list"],
+    write: ["create", "update", "remove", "revert"],
+    args: { accountId: "1", containerId: "1", workspaceId: "1", tagId: "1" },
+  },
+];
 
 const RENAMED_TOOLS: Array<{
   old: string;
@@ -280,11 +286,13 @@ describe.each(["legacy", "modern"] as const)(
         "idempotentHint",
         "openWorldHint",
       ] as const;
-      const offenders = tools.filter(migrated).flatMap((tool) =>
-        hints
-          .filter((hint) => typeof annotationsOf(tool)[hint] !== "boolean")
-          .map((hint) => `${tool.name}: ${hint} is not set`),
-      );
+      const offenders = tools
+        .filter(migrated)
+        .flatMap((tool) =>
+          hints
+            .filter((hint) => typeof annotationsOf(tool)[hint] !== "boolean")
+            .map((hint) => `${tool.name}: ${hint} is not set`),
+        );
       expect(offenders).toEqual([]);
     });
 

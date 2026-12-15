@@ -59,7 +59,7 @@ describe("runtime deadlines and upstream errors", () => {
         backend: hosted ? new ListSnapshotCache() : undefined,
       });
       const pending = runtime
-        .startCall(auth, "gtm_tag", "list")
+        .startCall(auth, "gtm_tag_read", "list")
         .listPage(path, false, 1, 20);
       await started;
       await vi.advanceTimersByTimeAsync(latency);
@@ -68,7 +68,7 @@ describe("runtime deadlines and upstream errors", () => {
         expect(
           (
             await runtime
-              .startCall(auth, "gtm_tag", "list")
+              .startCall(auth, "gtm_tag_read", "list")
               .listPage(path, false, 1, 20)
           ).data[0].name,
         ).toBe("slow list");
@@ -97,7 +97,9 @@ describe("runtime deadlines and upstream errors", () => {
         scheduler: new LocalGtmRequestScheduler({ intervalMs: 1 }),
       });
       const rejected = expect(
-        runtime.startCall(auth, "gtm_tag", "list").listPage(path, false, 1, 20),
+        runtime
+          .startCall(auth, "gtm_tag_read", "list")
+          .listPage(path, false, 1, 20),
       ).rejects.toThrow("deadline");
       await started;
       await vi.advanceTimersByTimeAsync(26_000);
@@ -131,7 +133,7 @@ describe("runtime deadlines and upstream errors", () => {
       namespace: "",
       fresh: false,
       deadline: 100,
-      call: { tool: "gtm_tag", action: "list", callId: "timeout" },
+      call: { tool: "gtm_tag_read", action: "list", callId: "timeout" },
     };
     const pending = expect(cache.read(request)).rejects.toMatchObject({
       reason: "deadline",
@@ -164,7 +166,7 @@ describe("runtime deadlines and upstream errors", () => {
       throw new Error("upstream connection reset");
     };
     const pending = harness.client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: args,
     });
     await started;
@@ -212,7 +214,7 @@ describe("runtime deadlines and upstream errors", () => {
         );
       };
       const pending = harness.client.callTool({
-        name: "gtm_tag",
+        name: "gtm_tag_read",
         arguments: args,
       });
       await started;
@@ -237,7 +239,7 @@ describe("runtime deadlines and upstream errors", () => {
     api.respond = (): Response => json({ error: { message: "busy" } }, 503);
     const client = await getTagManagerClient(
       auth,
-      createGtmRuntime().startCall(auth, "gtm_tag", "get"),
+      createGtmRuntime().startCall(auth, "gtm_tag_read", "get"),
     );
     for (const options of [
       { retry: false, retryConfig },

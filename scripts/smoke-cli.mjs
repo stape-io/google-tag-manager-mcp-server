@@ -81,7 +81,7 @@ function assertToolset(tools, label) {
     tools.length >= 20,
     `[${label}] expected at least 20 tools, got ${tools.length}`,
   );
-  for (const name of ["gtm_account", "gtm_tag", "gtm_workspace"]) {
+  for (const name of ["gtm_account", "gtm_tag_read", "gtm_tag_write", "gtm_workspace"]) {
     assert.ok(
       tools.some((tool) => tool.name === name),
       `[${label}] missing tool ${name}`,

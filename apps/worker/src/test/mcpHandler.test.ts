@@ -156,7 +156,7 @@ describe("/mcp handler", () => {
     expect(names).toContain("gtm_account");
     expect(names).toContain("gtm_auth_status");
     expect(names).toContain("gtm_guide");
-    expect(names).toContain("gtm_tag");
+    expect(names).toContain("gtm_tag_read");
     expect(names).toContain("gtm_remove_session");
   });
 

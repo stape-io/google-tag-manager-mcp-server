@@ -920,7 +920,78 @@
     "title": "Read GTM best-practice guides"
   },
   {
-    "description": "Performs all GTM tag operations: create, get, list, update, remove, revert. The 'list' action returns up to 20 items per page.",
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Reads GTM tags (get, list). Never changes anything. The 'list' action returns up to 20 items per page.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accountId": {
+          "description": "The unique ID of the GTM Account containing the tag.",
+          "type": "string"
+        },
+        "action": {
+          "description": "The GTM tag read to perform. Must be one of: 'get', 'list'.",
+          "enum": [
+            "get",
+            "list"
+          ],
+          "type": "string"
+        },
+        "containerId": {
+          "description": "The unique ID of the GTM Container containing the tag.",
+          "type": "string"
+        },
+        "fresh": {
+          "default": false,
+          "description": "Bypass the cached list snapshot. Applies only to list.",
+          "type": "boolean"
+        },
+        "itemsPerPage": {
+          "default": 20,
+          "description": "Number of items to return per page (1-20). Default: 20. Use lower values if experiencing response issues.",
+          "maximum": 20,
+          "minimum": 1,
+          "type": "number"
+        },
+        "page": {
+          "default": 1,
+          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
+          "minimum": 1,
+          "type": "number"
+        },
+        "tagId": {
+          "description": "The unique ID of the GTM tag. Required for 'get'.",
+          "type": "string"
+        },
+        "workspaceId": {
+          "description": "The unique ID of the GTM Workspace containing the tag.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "accountId",
+        "containerId",
+        "workspaceId"
+      ],
+      "type": "object"
+    },
+    "name": "gtm_tag_read",
+    "title": "Read GTM tags"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Changes GTM tags (create, update, remove, revert). Use gtm_tag_read to look them up first.",
     "inputSchema": {
       "$defs": {
         "__schema0": {
@@ -966,11 +1037,9 @@
           "type": "string"
         },
         "action": {
-          "description": "The GTM tag operation to perform. Must be one of: 'create', 'get', 'list', 'update', 'remove', 'revert'.",
+          "description": "The GTM tag change to make. Must be one of: 'create', 'update', 'remove', 'revert'.",
           "enum": [
             "create",
-            "get",
-            "list",
             "update",
             "remove",
             "revert"
@@ -982,7 +1051,7 @@
           "type": "string"
         },
         "createOrUpdateConfig": {
-          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM tag resource, except IDs. 'update' replaces the entire tag — any field omitted here is deleted. Always run 'get' first and send back the complete object with your modifications applied.",
+          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM tag resource, except IDs. 'update' replaces the entire tag — any field omitted here is deleted. Always read the tag with gtm_tag_read first and send back the complete object with your modifications applied.",
           "properties": {
             "blockingTriggerId": {
               "description": "Blocking trigger IDs. If any of the listed triggers evaluate to true, the tag will not fire.",
@@ -1123,26 +1192,8 @@
           "description": "The fingerprint for optimistic concurrency control. Required for 'update' and 'revert' actions.",
           "type": "string"
         },
-        "fresh": {
-          "default": false,
-          "description": "Bypass the cached list snapshot. Applies only to list.",
-          "type": "boolean"
-        },
-        "itemsPerPage": {
-          "default": 20,
-          "description": "Number of items to return per page (1-20). Default: 20. Use lower values if experiencing response issues.",
-          "maximum": 20,
-          "minimum": 1,
-          "type": "number"
-        },
-        "page": {
-          "default": 1,
-          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
-          "minimum": 1,
-          "type": "number"
-        },
         "tagId": {
-          "description": "The unique ID of the GTM tag. Required for 'get', 'update', 'remove', and 'revert' actions.",
+          "description": "The unique ID of the GTM tag. Required for 'update', 'remove', and 'revert' actions.",
           "type": "string"
         },
         "workspaceId": {
@@ -1158,7 +1209,8 @@
       ],
       "type": "object"
     },
-    "name": "gtm_tag"
+    "name": "gtm_tag_write",
+    "title": "Edit GTM tags"
   },
   {
     "description": "Performs all GTM custom template operations: create, get, list, update, remove, revert, importFromGallery. 'importFromGallery' adds a Community Template Gallery template (github.com/<galleryOwner>/<galleryRepository>) to the workspace; the template must support the container's type (web or server). The 'list' action returns up to itemsPerPage items per page.",

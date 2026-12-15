@@ -5,7 +5,7 @@ export const LLMS_TXT = `# MCP Server for Google Tag Manager
 
 - Hosted server (Google OAuth handled for you): https://gtm-mcp.stape.io/mcp (streamable HTTP; legacy SSE at /sse)
 - Local server over stdio with your own credentials: \`npx -y google-tag-manager-mcp-server\`
-- Every GTM resource is one tool with an \`action\` parameter (e.g. \`gtm_tag\` with create/get/list/update/remove/revert), so the tool list stays small.
+- Each GTM resource has a read tool and a write tool, each with an \`action\` parameter (e.g. \`gtm_tag_read\` with get/list and \`gtm_tag_write\` with create/update/remove/revert), so an MCP client can approve reads without approving changes.
 - Updates are full replacements: call 'get' first, send the complete object back with its fingerprint.
 - Call \`gtm_guide\` for best-practice workflows (safe editing, naming, audits, tracking plans, Consent Mode, server-side tagging) and \`gtm_auth_status\` to diagnose credential problems.
 
