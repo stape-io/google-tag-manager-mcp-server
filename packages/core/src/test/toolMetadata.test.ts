@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { Tool } from "@modelcontextprotocol/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { GUIDES } from "../tools/guideActions.js";
+import { REMOVED_TOOLS } from "../tools/toolMetadata.js";
 import { useGoogleApiStub } from "./googleApiStub.js";
 import { createHarness, McpHarness } from "./mcpHarness.js";
 
@@ -224,7 +225,8 @@ const RENAMED_TOOLS: Array<{
 // Files that tell a model or a person which tool to call.
 const SCANNED_FILES = [
   ...readdirSync(join(REPO_ROOT, "packages/core/src/tools"))
-    .filter((file) => file.endsWith(".ts"))
+    // toolMetadata.ts lists the removed names on purpose (REMOVED_TOOLS).
+    .filter((file) => file.endsWith(".ts") && file !== "toolMetadata.ts")
     .map((file) => `packages/core/src/tools/${file}`),
   "apps/worker/src/constants/llmsTxt.ts",
   "README.md",
@@ -283,7 +285,7 @@ const errorText = async (
 };
 
 // Stubs every outbound request, so no test in this file can reach Google.
-useGoogleApiStub();
+const api = useGoogleApiStub();
 
 describe.each(["legacy", "modern"] as const)(
   "tool metadata (%s era)",
@@ -460,6 +462,63 @@ describe.each(["legacy", "modern"] as const)(
           .map((word) => `${tool.name} mentions '${word}'`);
       });
       expect([...new Set(offenders)]).toEqual([]);
+    });
+
+    it("rejects a crafted ID before any request reaches Google", async () => {
+      // `{+path}` expansion keeps '/', ':' and '#', so an ID like this would
+      // turn a POST read (quickPreview, entities) into a publish.
+      const crafted = "2/versions/7:publish#";
+      const offenders: string[] = [];
+      for (const tool of tools) {
+        const schema = tool.inputSchema as {
+          properties?: Record<string, { type?: string; enum?: unknown[] }>;
+          required?: string[];
+        };
+        const properties = schema.properties ?? {};
+        const base: Record<string, unknown> = {};
+        for (const name of schema.required ?? [])
+          base[name] = properties[name]?.enum?.[0] ?? "1";
+        for (const [name, property] of Object.entries(properties)) {
+          if (!name.endsWith("Id") || property.type !== "string") continue;
+          // The guard runs before any handler, whatever the action; the two
+          // POST reads are listed because they are the reachable ones.
+          const actions = (properties.action?.enum ?? [undefined]).filter(
+            (action, index) =>
+              index === 0 || action === "quickPreview" || action === "entities",
+          );
+          for (const action of actions) {
+            const args = {
+              ...base,
+              [name]: crafted,
+              ...(action ? { action } : {}),
+            };
+            const result = await harness.client.callTool({
+              name: tool.name,
+              arguments: args,
+            });
+            if (!result.isError)
+              offenders.push(`${tool.name} ${String(action)} accepted ${name}`);
+          }
+        }
+      }
+      expect(offenders).toEqual([]);
+      expect(api.calls.map(({ url }) => url)).toEqual([]);
+    }, 30_000);
+
+    it("REMOVED_TOOLS names only unregistered tools and registered replacements", () => {
+      const removed = Object.keys(REMOVED_TOOLS);
+      expect(removed.filter((name) => byName.has(name))).toEqual([]);
+      expect(
+        Object.values(REMOVED_TOOLS)
+          .flat()
+          .filter((name) => !byName.has(name)),
+      ).toEqual([]);
+      expect(removed.sort()).toEqual(
+        [
+          ...SPLIT_TOOLS.map(({ old }) => old),
+          ...RENAMED_TOOLS.map(({ old }) => old),
+        ].sort(),
+      );
     });
 
     it.each(SPLIT_TOOLS)(

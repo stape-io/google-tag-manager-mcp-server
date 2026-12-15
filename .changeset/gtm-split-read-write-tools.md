@@ -7,4 +7,6 @@ Split every tool that mixed reads with changes into a `_read` tool and a `_write
 
 Every tool now declares a `title` and all four MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`). `_read` tools are read-only and idempotent; `_write` tools are destructive. Only `gtm_template_write` is open-world, because `importFromGallery` fetches a template from a public GitHub repository.
 
-Core exports `READ_ONLY_ANNOTATIONS` and `writeAnnotations()` for custom tools that should declare the same annotations.
+Every tool now refuses an ID argument (`accountId`, `containerId`, `tagId`, …) that contains anything other than letters, digits, `-` and `_`. Such an ID could rewrite the Google API request path, so an auto-approved `_read` tool could otherwise reach a write endpoint.
+
+Core exports `READ_ONLY_ANNOTATIONS` and `writeAnnotations()` for custom tools that should declare the same annotations, `REMOVED_TOOLS` (each removed name with its replacements), and `withGtmIdGuard()`, which `registerGtmTools()` applies to every tool it registers.
