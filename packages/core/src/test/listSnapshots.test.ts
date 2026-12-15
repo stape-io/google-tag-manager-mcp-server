@@ -54,7 +54,7 @@ describe.each(["tag", "trigger", "variable"])(
       try {
         for (let page = 1; page <= 10; page++) {
           const result = await harness.client.callTool({
-            name: `gtm_${resource}${resource === "tag" ? "_read" : ""}`,
+            name: `gtm_${resource}_read`,
             arguments: {
               action: "list",
               accountId: "1",
@@ -127,7 +127,7 @@ describe("snapshot correctness", () => {
       name: "gtm_tag_read",
       arguments: { ...listArgs, workspaceId: "other" },
     });
-    await a.callTool({ name: "gtm_trigger", arguments: listArgs });
+    await a.callTool({ name: "gtm_trigger_read", arguments: listArgs });
     expect(api.calls).toHaveLength(4);
   });
 
@@ -216,7 +216,7 @@ describe("snapshot correctness", () => {
       const client = await open();
       for (const resource of ["tag", "trigger", "variable"])
         await client.callTool({
-          name: `gtm_${resource}${resource === "tag" ? "_read" : ""}`,
+          name: `gtm_${resource}_read`,
           arguments: listArgs,
         });
       await client.callTool({
@@ -225,7 +225,7 @@ describe("snapshot correctness", () => {
       });
       for (const resource of ["tag", "trigger", "variable"])
         await client.callTool({
-          name: `gtm_${resource}${resource === "tag" ? "_read" : ""}`,
+          name: `gtm_${resource}_read`,
           arguments: listArgs,
         });
       expect(api.calls.filter((call) => call.method === "GET")).toHaveLength(6);
@@ -527,7 +527,7 @@ describe("snapshot correctness", () => {
       const client = await open({ auth: { getAccessToken } });
       for (let index = 0; index < 2; index++)
         await client.callTool({
-          name: `gtm_${resource}${resource === "tag" ? "_read" : ""}`,
+          name: `gtm_${resource}_read`,
           arguments: listArgs,
         });
       expect(getAccessToken).toHaveBeenCalledTimes(2);

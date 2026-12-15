@@ -32,7 +32,7 @@ Rules of thumb:
 
   audit: `# Container audit checklist
 
-Gather data read-only first: \`gtm_version\` 'live' (summary, then 'resourceType' pages for tags/triggers/variables), or the 'list' actions of \`gtm_tag_read\` / \`gtm_trigger\` / \`gtm_variable\` on a workspace.
+Gather data read-only first: \`gtm_version\` 'live' (summary, then 'resourceType' pages for tags/triggers/variables), or the 'list' actions of \`gtm_tag_read\` / \`gtm_trigger_read\` / \`gtm_variable_read\` on a workspace.
 
 Check for:
 1. Unused items: triggers no tag references (firingTriggerId/blockingTriggerId), variables no tag, trigger or variable references ({{Variable Name}}).
@@ -74,9 +74,9 @@ Deliver it as a table: event | trigger | parameters | destinations | consent | s
   serverSide: `# Server-side tagging
 
 - A server container receives HTTP requests on your own (sub)domain, e.g. from the web container's Google tag with its server_container_url set, and forwards data to vendors.
-- Clients (\`gtm_client\`) claim incoming requests and turn them into event data (e.g. the GA4 client for /g/collect). One client should claim each request type.
+- Clients (\`gtm_client_read\` / \`gtm_client_write\`) claim incoming requests and turn them into event data (e.g. the GA4 client for /g/collect). One client should claim each request type.
 - Tags in the server container fire on that event data; triggers usually filter on Client Name and Event Name.
-- Transformations (\`gtm_transformation\`) allow, exclude or augment event parameters before tags see them — the place to strip PII.
+- Transformations (\`gtm_transformation_read\` / \`gtm_transformation_write\`) allow, exclude or augment event parameters before tags see them — the place to strip PII.
 - Serve the container on a first-party subdomain (e.g. sgtm.example.com) so cookies are first-party and less affected by browser restrictions.
 - Hosting: the server container needs a tagging server (Cloud Run, or a managed host such as Stape), provisioned with the Container Config string from GTM Admin > Container Settings.
 - Test with the server container's Preview mode alongside the web container's, and check vendor-side deduplication when sending the same event from web and server.`,

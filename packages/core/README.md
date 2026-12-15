@@ -82,7 +82,7 @@ not only the CLI. To opt out, pass
 Full-snapshot results and paginated entities are defensive copies; callers cannot
 mutate retained cache data through these APIs. Node.js 20.3 or newer is required.
 
-`gtm_tag_read`, `gtm_trigger`, and `gtm_variable` reuse a complete list snapshot across numeric pages. `page`, `itemsPerPage`, and exact pagination totals retain their existing meaning. `fresh: true` bypasses stored snapshots and in-flight scans; resource `get` calls always reach Google.
+`gtm_tag_read`, `gtm_trigger_read`, and `gtm_variable_read` reuse a complete list snapshot across numeric pages. `page`, `itemsPerPage`, and exact pagination totals retain their existing meaning. `fresh: true` bypasses stored snapshots and in-flight scans; resource `get` calls always reach Google.
 
 The default snapshot lifetime and retention limits are exported from [`listSnapshotCache.ts`](src/utils/listSnapshotCache.ts). Reads do not extend expiration. Concurrent reads of the same list share one upstream scan while it completes a page at least every 30 seconds. Each completed page refreshes this inactivity window. After 30 seconds without a completed page, later readers start a replacement scan while existing readers can continue waiting for the original. This admission window does not impose an operation timeout. Automatic replacements share the first complete result from their active scan family, cache it, and stop redundant pagination. An already-started Google request may still execute. `fresh: true` and mutation/clear invalidation create separate families: earlier scans cannot satisfy those reads or overwrite their snapshots. A failed or cancelled scan does not fail another live family member. Failed and incomplete scans are not cached.
 

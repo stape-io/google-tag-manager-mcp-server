@@ -9,7 +9,7 @@ Setup: hosted at `https://gtm-mcp.stape.io/mcp` (Google OAuth in the browser), o
 
 ## How the tools are shaped
 
-One tool per GTM resource, with an `action` parameter: `gtm_account`, `gtm_container`, `gtm_workspace`, `gtm_tag_read`, `gtm_tag_write`, `gtm_trigger`, `gtm_variable`, `gtm_built_in_variable`, `gtm_folder`, `gtm_template`, `gtm_client`, `gtm_transformation`, `gtm_zone`, `gtm_environment`, `gtm_version`, `gtm_version_header`, `gtm_gtag_config`, `gtag_destination`, `gtm_user_permission`. Plus `gtm_guide` (best-practice guidance) and `gtm_auth_status` (credential diagnostics).
+One tool per GTM resource, with an `action` parameter: `gtm_account`, `gtm_container`, `gtm_workspace`, `gtm_tag_read`, `gtm_tag_write`, `gtm_trigger_read`, `gtm_trigger_write`, `gtm_variable_read`, `gtm_variable_write`, `gtm_built_in_variable`, `gtm_folder`, `gtm_template`, `gtm_client_read`, `gtm_client_write`, `gtm_transformation_read`, `gtm_transformation_write`, `gtm_zone_read`, `gtm_zone_write`, `gtm_environment`, `gtm_version`, `gtm_version_header`, `gtm_gtag_config`, `gtag_destination`, `gtm_user_permission`. Plus `gtm_guide` (best-practice guidance) and `gtm_auth_status` (credential diagnostics).
 
 Navigate top-down: `gtm_account` list → `gtm_container` list → `gtm_workspace` list → entities in that workspace.
 

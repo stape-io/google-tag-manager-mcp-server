@@ -71,19 +71,14 @@ const ADDITIVE_ACTIONS: string[] = [];
 const NOT_YET_SPLIT = new Set([
   "gtm_account",
   "gtm_built_in_variable",
-  "gtm_client",
   "gtm_container",
   "gtm_environment",
   "gtm_folder",
   "gtm_gtag_config",
   "gtm_template",
-  "gtm_transformation",
-  "gtm_trigger",
   "gtm_user_permission",
-  "gtm_variable",
   "gtm_version",
   "gtm_workspace",
-  "gtm_zone",
 ]);
 const NOT_YET_RENAMED = new Set(["gtag_destination", "gtm_version_header"]);
 
@@ -98,6 +93,51 @@ const SPLIT_TOOLS: Array<{
     read: ["get", "list"],
     write: ["create", "update", "remove", "revert"],
     args: { accountId: "1", containerId: "1", workspaceId: "1", tagId: "1" },
+  },
+  {
+    old: "gtm_trigger",
+    read: ["get", "list"],
+    write: ["create", "update", "remove", "revert"],
+    args: {
+      accountId: "1",
+      containerId: "1",
+      workspaceId: "1",
+      triggerId: "1",
+    },
+  },
+  {
+    old: "gtm_variable",
+    read: ["get", "list"],
+    write: ["create", "update", "remove", "revert"],
+    args: {
+      accountId: "1",
+      containerId: "1",
+      workspaceId: "1",
+      variableId: "1",
+    },
+  },
+  {
+    old: "gtm_client",
+    read: ["get", "list"],
+    write: ["create", "update", "remove", "revert"],
+    args: { accountId: "1", containerId: "1", workspaceId: "1", clientId: "1" },
+  },
+  {
+    old: "gtm_transformation",
+    read: ["get", "list"],
+    write: ["create", "update", "remove", "revert"],
+    args: {
+      accountId: "1",
+      containerId: "1",
+      workspaceId: "1",
+      transformationId: "1",
+    },
+  },
+  {
+    old: "gtm_zone",
+    read: ["get", "list"],
+    write: ["create", "update", "remove", "revert"],
+    args: { accountId: "1", containerId: "1", workspaceId: "1", zoneId: "1" },
   },
 ];
 
