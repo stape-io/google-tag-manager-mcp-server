@@ -20,7 +20,7 @@ export const versionHeaderActions = (
   { auth, runtime = getServerGtmRuntime(server) }: GtmToolContext,
 ): void => {
   server.registerTool(
-    "gtm_version_header",
+    "gtm_version_header_read",
     {
       title: "Read GTM version headers",
       annotations: READ_ONLY_ANNOTATIONS,
@@ -64,11 +64,11 @@ export const versionHeaderActions = (
       { action, accountId, containerId, includeDeleted, page, itemsPerPage },
       extra,
     ) => {
-      log(`Running tool: gtm_version_header with action ${action}`);
+      log(`Running tool: gtm_version_header_read with action ${action}`);
 
       const invocation = runtime.startCall(
         auth,
-        "gtm_version_header",
+        "gtm_version_header_read",
         action,
         getGtmRequestSignal(extra),
       );

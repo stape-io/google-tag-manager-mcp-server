@@ -153,7 +153,7 @@ describe("/mcp handler", () => {
     );
 
     expect(names.length).toBeGreaterThanOrEqual(21);
-    expect(names).toContain("gtm_account");
+    expect(names).toContain("gtm_account_read");
     expect(names).toContain("gtm_auth_status");
     expect(names).toContain("gtm_guide");
     expect(names).toContain("gtm_tag_read");

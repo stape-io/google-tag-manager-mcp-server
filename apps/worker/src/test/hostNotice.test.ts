@@ -418,7 +418,12 @@ describe("before the cutover", () => {
     const env = oldDeployment();
     const { access_token } = await signIn(env);
 
-    const { result } = await callTool(env, access_token, "gtm_account", {});
+    const { result } = await callTool(
+      env,
+      access_token,
+      "gtm_account_read",
+      {},
+    );
 
     expect(result?.isError).toBe(true);
     expect(JSON.stringify(result)).toContain("Input validation error");
@@ -513,7 +518,12 @@ describe("after the cutover", () => {
     const env = oldDeployment();
     const { access_token } = await signInBeforeCutover(env);
 
-    const { result } = await callTool(env, access_token, "gtm_account", {});
+    const { result } = await callTool(
+      env,
+      access_token,
+      "gtm_account_read",
+      {},
+    );
 
     expect(result).not.toHaveProperty("isError");
     expect(result?.content).toEqual([{ type: "text", text: MOVED_NOTICE }]);
@@ -542,7 +552,12 @@ describe("after the cutover", () => {
     const env = newDeployment();
     const { access_token } = await signIn(env);
 
-    const { result } = await callTool(env, access_token, "gtm_account", {});
+    const { result } = await callTool(
+      env,
+      access_token,
+      "gtm_account_read",
+      {},
+    );
 
     expect(result?.isError).toBe(true);
     expect(JSON.stringify(result)).toContain("Input validation error");
@@ -777,7 +792,7 @@ describe("/sse, through the real init()", () => {
       // Documented gap: this server was built before the cutover, so the SDK
       // still validates and rejects bad arguments without the notice.
       const invalid = await client.callTool({
-        name: "gtm_account",
+        name: "gtm_account_read",
         arguments: {},
       });
 
@@ -803,7 +818,7 @@ describe("/sse, through the real init()", () => {
       }
 
       const result = await client.callTool({
-        name: "gtm_account",
+        name: "gtm_account_read",
         arguments: {},
       });
 

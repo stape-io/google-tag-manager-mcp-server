@@ -18,7 +18,7 @@ export const destinationActions = (
   { auth, runtime = getServerGtmRuntime(server) }: GtmToolContext,
 ): void => {
   server.registerTool(
-    "gtag_destination",
+    "gtag_destination_read",
     {
       title: "List Google tag destinations",
       annotations: READ_ONLY_ANNOTATIONS,
@@ -52,11 +52,11 @@ export const destinationActions = (
       }),
     },
     async ({ accountId, containerId, page, itemsPerPage }, extra) => {
-      log(`Running tool: gtag_destination with action list`);
+      log(`Running tool: gtag_destination_read with action list`);
 
       const invocation = runtime.startCall(
         auth,
-        "gtag_destination",
+        "gtag_destination_read",
         "list",
         getGtmRequestSignal(extra),
       );

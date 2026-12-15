@@ -13,8 +13,8 @@ export const GUIDES = {
 3. For several related changes (e.g. a trigger plus the tag that uses it), prefer \`gtm_workspace\` 'bulkUpdate': one atomic call, new entities get temporary IDs "new_1", "new_2"... that other entities in the same request can reference.
 4. Check your work: \`gtm_workspace\` 'getStatus' lists changes and merge conflicts; 'quickPreview' compiles the workspace and reports compiler errors without publishing.
 5. If the container moved on since the workspace was created, run 'sync', then resolve any conflicts with 'resolveConflict'.
-6. Ship: \`gtm_workspace\` 'createVersion' (give it a name and notes describing the change), then \`gtm_version\` 'publish' with the new containerVersionId and its fingerprint. Publishing affects live traffic — confirm with the user first.
-7. Rolling back is publishing the previous version (\`gtm_version_header\` 'list' to find it), not editing entities back by hand.`,
+6. Ship: \`gtm_workspace\` 'createVersion' (give it a name and notes describing the change), then \`gtm_version_write\` 'publish' with the new containerVersionId and its fingerprint. Publishing affects live traffic — confirm with the user first.
+7. Rolling back is publishing the previous version (\`gtm_version_header_read\` 'list' to find it), not editing entities back by hand.`,
 
   naming: `# Naming conventions
 
@@ -32,7 +32,7 @@ Rules of thumb:
 
   audit: `# Container audit checklist
 
-Gather data read-only first: \`gtm_version\` 'live' (summary, then 'resourceType' pages for tags/triggers/variables), or the 'list' actions of \`gtm_tag_read\` / \`gtm_trigger_read\` / \`gtm_variable_read\` on a workspace.
+Gather data read-only first: \`gtm_version_read\` 'live' (summary, then 'resourceType' pages for tags/triggers/variables), or the 'list' actions of \`gtm_tag_read\` / \`gtm_trigger_read\` / \`gtm_variable_read\` on a workspace.
 
 Check for:
 1. Unused items: triggers no tag references (firingTriggerId/blockingTriggerId), variables no tag, trigger or variable references ({{Variable Name}}).
@@ -43,8 +43,8 @@ Check for:
 6. Consent: non-Google tags with 'consentSettings.consentStatus' "notSet" (Google tags have built-in consent checks); tags that set cookies firing before consent (see the 'consentMode' guide).
 7. Trigger hygiene: tags firing on "All Pages" that only matter on a few; broad click triggers with no filter.
 8. Naming and folder consistency (see the 'naming' guide).
-9. Workspace hygiene: stale workspaces (\`gtm_workspace\` 'list') and versions without names or notes (\`gtm_version_header\` 'list').
-10. Access: \`gtm_user_permission\` 'list' — remove people who no longer need access; keep publish rights to a few.
+9. Workspace hygiene: stale workspaces (\`gtm_workspace\` 'list') and versions without names or notes (\`gtm_version_header_read\` 'list').
+10. Access: \`gtm_user_permission_read\` 'list' — remove people who no longer need access; keep publish rights to a few.
 
 Report findings grouped by severity with the entity IDs, and propose fixes before changing anything.`,
 

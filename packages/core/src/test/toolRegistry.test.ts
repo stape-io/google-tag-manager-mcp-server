@@ -104,7 +104,7 @@ describe.each(["legacy", "modern"] as const)(
       });
       try {
         const result = await spyHarness.client.callTool({
-          name: "gtm_account",
+          name: "gtm_account_read",
           arguments: { action: "get" },
         });
         expect(result.isError).toBe(true);

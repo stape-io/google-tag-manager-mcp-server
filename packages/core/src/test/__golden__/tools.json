@@ -38,11 +38,17 @@
       ],
       "type": "object"
     },
-    "name": "gtag_destination",
+    "name": "gtag_destination_read",
     "title": "List Google tag destinations"
   },
   {
-    "description": "Performs all account-related operations: get, list, update. Use the 'action' parameter to select the operation.",
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Reads GTM accounts (get, list). Never changes anything.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
@@ -51,16 +57,47 @@
           "type": "string"
         },
         "action": {
-          "description": "The account operation to perform. Must be one of: 'get', 'list', 'update'.",
+          "description": "The GTM account read to perform. Must be one of: 'get', 'list'.",
           "enum": [
             "get",
-            "list",
+            "list"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "accountId"
+      ],
+      "type": "object"
+    },
+    "name": "gtm_account_read",
+    "title": "Read GTM accounts"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Changes GTM accounts (update). Use gtm_account_read to look them up first.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accountId": {
+          "description": "The unique ID of the GTM Account.",
+          "type": "string"
+        },
+        "action": {
+          "description": "The GTM account change to make. Must be one of: 'update'.",
+          "enum": [
             "update"
           ],
           "type": "string"
         },
         "config": {
-          "description": "Configuration for 'update' action. All fields correspond to the GTM Account resource. 'update' replaces the entire account — any field omitted here is deleted. Always run 'get' first and send back the complete object with your modifications applied.",
+          "description": "Configuration for 'update' action. All fields correspond to the GTM Account resource. 'update' replaces the entire account — any field omitted here is deleted. Always read it with gtm_account_read first and send back the complete object with your modifications applied.",
           "properties": {
             "features": {
               "description": "Read-only Account feature set.",
@@ -102,7 +139,8 @@
       ],
       "type": "object"
     },
-    "name": "gtm_account"
+    "name": "gtm_account_write",
+    "title": "Edit GTM accounts"
   },
   {
     "annotations": {
@@ -421,7 +459,13 @@
     "title": "Edit GTM clients"
   },
   {
-    "description": "Performs all container-related operations: create, get, update, remove, list, combine, lookup, moveTagId, snippet. The 'list' action returns up to itemsPerPage items per page.",
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Reads GTM containers (get, list, lookup, snippet). Never changes anything. The 'list' action returns up to itemsPerPage items per page.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
@@ -430,17 +474,69 @@
           "type": "string"
         },
         "action": {
-          "description": "The container operation to perform. Must be one of: 'create', 'get', 'list', 'update', 'remove', 'combine', 'lookup', 'moveTagId', 'snippet'.",
+          "description": "The GTM container read to perform. Must be one of: 'get', 'list', 'lookup', 'snippet'.",
           "enum": [
-            "create",
             "get",
             "list",
+            "lookup",
+            "snippet"
+          ],
+          "type": "string"
+        },
+        "containerId": {
+          "description": "The unique ID of the GTM Container. Required for 'get' and 'snippet' actions.",
+          "type": "string"
+        },
+        "destinationId": {
+          "description": "The destination ID linked to a GTM Container (e.g., AW-123456789). Required for the 'lookup' action.",
+          "type": "string"
+        },
+        "itemsPerPage": {
+          "default": 50,
+          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "number"
+        },
+        "page": {
+          "default": 1,
+          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "action",
+        "accountId"
+      ],
+      "type": "object"
+    },
+    "name": "gtm_container_read",
+    "title": "Read GTM containers"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Changes GTM containers (create, update, remove, combine, moveTagId). Use gtm_container_read to look them up first.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accountId": {
+          "description": "The unique ID of the GTM Account containing the container.",
+          "type": "string"
+        },
+        "action": {
+          "description": "The GTM container change to make. Must be one of: 'create', 'update', 'remove', 'combine', 'moveTagId'.",
+          "enum": [
+            "create",
             "update",
             "remove",
             "combine",
-            "lookup",
-            "moveTagId",
-            "snippet"
+            "moveTagId"
           ],
           "type": "string"
         },
@@ -471,11 +567,11 @@
           "type": "object"
         },
         "containerId": {
-          "description": "The unique ID of the GTM Container. Required for 'get', 'update', 'remove', 'combine', 'lookup', 'moveTagId', and 'snippet' actions.",
+          "description": "The unique ID of the GTM Container. Required for 'update', 'remove', 'combine', and 'moveTagId' actions.",
           "type": "string"
         },
         "createOrUpdateConfig": {
-          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM Container resource. 'update' replaces the entire container — any field omitted here is deleted. Always run 'get' first and send back the complete object with your modifications applied.",
+          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM Container resource. 'update' replaces the entire container — any field omitted here is deleted. Always read it with gtm_container_read first and send back the complete object with your modifications applied.",
           "properties": {
             "domainName": {
               "description": "List of domain names associated with the Container.",
@@ -596,20 +692,9 @@
           },
           "type": "object"
         },
-        "destinationId": {
-          "description": "The destination ID linked to a GTM Container (e.g., AW-123456789). Required for the 'lookup' action.",
-          "type": "string"
-        },
         "fingerprint": {
           "description": "The fingerprint for optimistic concurrency control. Required for 'update' action.",
           "type": "string"
-        },
-        "itemsPerPage": {
-          "default": 50,
-          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
-          "maximum": 50,
-          "minimum": 1,
-          "type": "number"
         },
         "moveTagIdConfig": {
           "description": "Configuration for 'moveTagId' action. Specifies tag ID mapping for moving tags between containers.",
@@ -643,6 +728,54 @@
             "tagId"
           ],
           "type": "object"
+        }
+      },
+      "required": [
+        "action",
+        "accountId"
+      ],
+      "type": "object"
+    },
+    "name": "gtm_container_write",
+    "title": "Edit GTM containers"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Reads GTM environments (get, list). Never changes anything.  The 'list' action returns up to 50 items per page.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accountId": {
+          "description": "The unique ID of the GTM Account containing the environment.",
+          "type": "string"
+        },
+        "action": {
+          "description": "The GTM environment read to perform. Must be one of: 'get', 'list'.",
+          "enum": [
+            "get",
+            "list"
+          ],
+          "type": "string"
+        },
+        "containerId": {
+          "description": "The unique ID of the GTM Container containing the environment.",
+          "type": "string"
+        },
+        "environmentId": {
+          "description": "The unique ID of the GTM Environment. Required for 'get'.",
+          "type": "string"
+        },
+        "itemsPerPage": {
+          "default": 50,
+          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "number"
         },
         "page": {
           "default": 1,
@@ -653,14 +786,22 @@
       },
       "required": [
         "action",
-        "accountId"
+        "accountId",
+        "containerId"
       ],
       "type": "object"
     },
-    "name": "gtm_container"
+    "name": "gtm_environment_read",
+    "title": "Read GTM environments"
   },
   {
-    "description": "Performs all environment operations: create, get, list, update, remove, reauthorize.  The 'list' action returns up to 50 items per page.",
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Changes GTM environments (create, update, remove, reauthorize). Use gtm_environment_read to look them up first.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
@@ -669,11 +810,9 @@
           "type": "string"
         },
         "action": {
-          "description": "The environment operation to perform. Must be one of: 'create', 'get', 'list', 'update', 'remove', 'reauthorize'.",
+          "description": "The GTM environment change to make. Must be one of: 'create', 'update', 'remove', 'reauthorize'.",
           "enum": [
             "create",
-            "get",
-            "list",
             "update",
             "remove",
             "reauthorize"
@@ -685,7 +824,7 @@
           "type": "string"
         },
         "createOrUpdateConfig": {
-          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM Environment resource, except IDs. 'update' replaces the entire environment — any field omitted here is deleted. Always run 'get' first and send back the complete object with your modifications applied.",
+          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM Environment resource, except IDs. 'update' replaces the entire environment — any field omitted here is deleted. Always read it with gtm_environment_read first and send back the complete object with your modifications applied.",
           "properties": {
             "authorizationCode": {
               "description": "The environment authorization code.",
@@ -737,25 +876,12 @@
           "type": "object"
         },
         "environmentId": {
-          "description": "The unique ID of the GTM Environment. Required for 'get', 'update', 'remove', and 'reauthorize' actions.",
+          "description": "The unique ID of the GTM Environment. Required for 'update', 'remove', and 'reauthorize' actions.",
           "type": "string"
         },
         "fingerprint": {
           "description": "The fingerprint for optimistic concurrency control. Required for 'update' action.",
           "type": "string"
-        },
-        "itemsPerPage": {
-          "default": 50,
-          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
-          "maximum": 50,
-          "minimum": 1,
-          "type": "number"
-        },
-        "page": {
-          "default": 1,
-          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
-          "minimum": 1,
-          "type": "number"
         }
       },
       "required": [
@@ -765,7 +891,8 @@
       ],
       "type": "object"
     },
-    "name": "gtm_environment"
+    "name": "gtm_environment_write",
+    "title": "Edit GTM environments"
   },
   {
     "annotations": {
@@ -2111,7 +2238,13 @@
     "title": "Edit GTM triggers"
   },
   {
-    "description": "Performs all user permission operations: create, get, list, update, remove. The 'list' action returns up to 50 items per page.",
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Reads GTM user permissions (get, list). Never changes anything. The 'list' action returns up to 50 items per page.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
@@ -2120,18 +2253,66 @@
           "type": "string"
         },
         "action": {
-          "description": "The user permission operation to perform. Must be one of: 'create', 'get', 'list', 'update', 'remove'.",
+          "description": "The GTM user permission read to perform. Must be one of: 'get', 'list'.",
+          "enum": [
+            "get",
+            "list"
+          ],
+          "type": "string"
+        },
+        "itemsPerPage": {
+          "default": 50,
+          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "number"
+        },
+        "page": {
+          "default": 1,
+          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
+          "minimum": 1,
+          "type": "number"
+        },
+        "userPermissionId": {
+          "description": "The unique ID of the user permission. Required for 'get'.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "accountId"
+      ],
+      "type": "object"
+    },
+    "name": "gtm_user_permission_read",
+    "title": "Read GTM user permissions"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Changes GTM user permissions (create, update, remove). Use gtm_user_permission_read to look them up first.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accountId": {
+          "description": "The unique ID of the GTM Account containing the user permission.",
+          "type": "string"
+        },
+        "action": {
+          "description": "The GTM user permission change to make. Must be one of: 'create', 'update', 'remove'.",
           "enum": [
             "create",
-            "get",
-            "list",
             "update",
             "remove"
           ],
           "type": "string"
         },
         "createOrUpdateConfig": {
-          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM user permission resource. 'update' replaces the entire user permission — any field omitted here is deleted. Always run 'get' first and send back the complete object with your modifications applied.",
+          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM user permission resource. 'update' replaces the entire user permission — any field omitted here is deleted. Always read it with gtm_user_permission_read first and send back the complete object with your modifications applied.",
           "properties": {
             "accountAccess": {
               "description": "GTM Account access permissions.",
@@ -2187,21 +2368,8 @@
           ],
           "type": "object"
         },
-        "itemsPerPage": {
-          "default": 50,
-          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
-          "maximum": 50,
-          "minimum": 1,
-          "type": "number"
-        },
-        "page": {
-          "default": 1,
-          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
-          "minimum": 1,
-          "type": "number"
-        },
         "userPermissionId": {
-          "description": "The unique ID of the user permission. Required for 'get', 'update', and 'remove' actions.",
+          "description": "The unique ID of the user permission. Required for 'update' and 'remove' actions.",
           "type": "string"
         }
       },
@@ -2211,7 +2379,8 @@
       ],
       "type": "object"
     },
-    "name": "gtm_user_permission"
+    "name": "gtm_user_permission_write",
+    "title": "Edit GTM user permissions"
   },
   {
     "annotations": {
@@ -2469,7 +2638,144 @@
     "title": "Edit GTM variables"
   },
   {
-    "description": "Performs all container version operations: get, live, publish, remove, setLatest, undelete, update. For 'get' and 'live' actions, use 'resourceType' to paginate specific resource arrays (up to 20 items per page) to avoid response truncation.",
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Performs all container version header operations: list, latest. The 'list' action returns up to 50 items per page.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accountId": {
+          "description": "The unique ID of the GTM Account containing the container.",
+          "type": "string"
+        },
+        "action": {
+          "description": "The container version header operation to perform. Must be one of: 'list', 'latest'.",
+          "enum": [
+            "list",
+            "latest"
+          ],
+          "type": "string"
+        },
+        "containerId": {
+          "description": "The unique ID of the GTM Container.",
+          "type": "string"
+        },
+        "includeDeleted": {
+          "description": "Whether to also retrieve deleted (archived) versions. Required for 'list' action.",
+          "type": "boolean"
+        },
+        "itemsPerPage": {
+          "default": 50,
+          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "number"
+        },
+        "page": {
+          "default": 1,
+          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "action",
+        "accountId",
+        "containerId"
+      ],
+      "type": "object"
+    },
+    "name": "gtm_version_header_read",
+    "title": "Read GTM version headers"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Reads GTM container versions (get, live). Never changes anything. For 'get' and 'live' actions, use 'resourceType' to paginate specific resource arrays (up to 20 items per page) to avoid response truncation.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accountId": {
+          "description": "The unique ID of the GTM Account containing the container version.",
+          "type": "string"
+        },
+        "action": {
+          "description": "The GTM container version read to perform. Must be one of: 'get', 'live'.",
+          "enum": [
+            "get",
+            "live"
+          ],
+          "type": "string"
+        },
+        "containerId": {
+          "description": "The unique ID of the GTM Container containing the version.",
+          "type": "string"
+        },
+        "containerVersionId": {
+          "description": "The unique ID of the GTM container version. Required for 'get'.",
+          "type": "string"
+        },
+        "includeSummary": {
+          "default": true,
+          "description": "Include counts and metadata for all resource types. Only used when resourceType is specified.",
+          "type": "boolean"
+        },
+        "itemsPerPage": {
+          "default": 20,
+          "description": "Number of items to return per page (1-20). Only used when resourceType is specified.",
+          "maximum": 20,
+          "minimum": 1,
+          "type": "number"
+        },
+        "page": {
+          "default": 1,
+          "description": "Page number for pagination (starts from 1). Only used when resourceType is specified.",
+          "minimum": 1,
+          "type": "number"
+        },
+        "resourceType": {
+          "description": "Specific resource type to retrieve with pagination (only for 'get' and 'live' actions). If not specified, returns summary with sample items.",
+          "enum": [
+            "tag",
+            "trigger",
+            "variable",
+            "folder",
+            "builtInVariable",
+            "zone",
+            "customTemplate",
+            "client",
+            "gtagConfig",
+            "transformation"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "accountId",
+        "containerId"
+      ],
+      "type": "object"
+    },
+    "name": "gtm_version_read",
+    "title": "Read GTM container versions"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Changes GTM container versions (publish, remove, setLatest, undelete, update). Use gtm_version_read to look them up first.",
     "inputSchema": {
       "$defs": {
         "__schema0": {
@@ -2515,10 +2821,8 @@
           "type": "string"
         },
         "action": {
-          "description": "The container version operation to perform. Must be one of: 'get', 'live', 'publish', 'remove', 'setLatest', 'undelete', 'update'.",
+          "description": "The GTM container version change to make. Must be one of: 'publish', 'remove', 'setLatest', 'undelete', 'update'.",
           "enum": [
-            "get",
-            "live",
             "publish",
             "remove",
             "setLatest",
@@ -2532,11 +2836,11 @@
           "type": "string"
         },
         "containerVersionId": {
-          "description": "The unique ID of the GTM container version. Required for 'get', 'publish', 'remove', 'setLatest', 'undelete', and 'update' actions.",
+          "description": "The unique ID of the GTM container version. Required for 'publish', 'remove', 'setLatest', 'undelete', and 'update' actions.",
           "type": "string"
         },
         "createOrUpdateConfig": {
-          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM container version resource, except IDs. 'update' replaces the entire container version — any field omitted here is deleted. Always run 'get' first and send back the complete object with your modifications applied.",
+          "description": "Configuration for 'update' action. All fields correspond to the GTM container version resource, except IDs. 'update' replaces the entire container version — any field omitted here is deleted. Always read it with gtm_version_read first and send back the complete object with your modifications applied.",
           "properties": {
             "builtInVariable": {
               "description": "The built-in variables in the container that this version was taken from.",
@@ -3638,40 +3942,6 @@
         "fingerprint": {
           "description": "The fingerprint for optimistic concurrency control. Required for 'publish' and 'update' actions.",
           "type": "string"
-        },
-        "includeSummary": {
-          "default": true,
-          "description": "Include counts and metadata for all resource types. Only used when resourceType is specified.",
-          "type": "boolean"
-        },
-        "itemsPerPage": {
-          "default": 20,
-          "description": "Number of items to return per page (1-20). Only used when resourceType is specified.",
-          "maximum": 20,
-          "minimum": 1,
-          "type": "number"
-        },
-        "page": {
-          "default": 1,
-          "description": "Page number for pagination (starts from 1). Only used when resourceType is specified.",
-          "minimum": 1,
-          "type": "number"
-        },
-        "resourceType": {
-          "description": "Specific resource type to retrieve with pagination (only for 'get' and 'live' actions). If not specified, returns summary with sample items.",
-          "enum": [
-            "tag",
-            "trigger",
-            "variable",
-            "folder",
-            "builtInVariable",
-            "zone",
-            "customTemplate",
-            "client",
-            "gtagConfig",
-            "transformation"
-          ],
-          "type": "string"
         }
       },
       "required": [
@@ -3681,62 +3951,8 @@
       ],
       "type": "object"
     },
-    "name": "gtm_version"
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false,
-      "readOnlyHint": true
-    },
-    "description": "Performs all container version header operations: list, latest. The 'list' action returns up to 50 items per page.",
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "properties": {
-        "accountId": {
-          "description": "The unique ID of the GTM Account containing the container.",
-          "type": "string"
-        },
-        "action": {
-          "description": "The container version header operation to perform. Must be one of: 'list', 'latest'.",
-          "enum": [
-            "list",
-            "latest"
-          ],
-          "type": "string"
-        },
-        "containerId": {
-          "description": "The unique ID of the GTM Container.",
-          "type": "string"
-        },
-        "includeDeleted": {
-          "description": "Whether to also retrieve deleted (archived) versions. Required for 'list' action.",
-          "type": "boolean"
-        },
-        "itemsPerPage": {
-          "default": 50,
-          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
-          "maximum": 50,
-          "minimum": 1,
-          "type": "number"
-        },
-        "page": {
-          "default": 1,
-          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
-          "minimum": 1,
-          "type": "number"
-        }
-      },
-      "required": [
-        "action",
-        "accountId",
-        "containerId"
-      ],
-      "type": "object"
-    },
-    "name": "gtm_version_header",
-    "title": "Read GTM version headers"
+    "name": "gtm_version_write",
+    "title": "Publish or edit GTM container versions"
   },
   {
     "description": "Performs various workspace operations including create, get, list, update, remove, createVersion, getStatus, sync, quickPreview, resolveConflict, and bulkUpdate actions. 'bulkUpdate' applies several entity changes atomically in one call. The 'list' action returns up to 50 items per page.",

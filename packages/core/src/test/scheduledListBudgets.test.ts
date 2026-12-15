@@ -67,7 +67,7 @@ it.each([true, false])(
   },
 );
 
-it.each(["gtm_folder_read", "gtm_version_header"])(
+it.each(["gtm_folder_read", "gtm_version_header_read"])(
   "allows %s pagination beyond the ordinary call budget",
   async (name) => {
     const runtime = createGtmRuntime({

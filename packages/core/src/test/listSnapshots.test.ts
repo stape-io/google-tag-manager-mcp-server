@@ -220,7 +220,7 @@ describe("snapshot correctness", () => {
           arguments: listArgs,
         });
       await client.callTool({
-        name: "gtm_container",
+        name: "gtm_container_write",
         arguments: { action: "remove", accountId: "1", containerId: "2" },
       });
       for (const resource of ["tag", "trigger", "variable"])
@@ -463,7 +463,7 @@ describe("snapshot correctness", () => {
     });
     await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     await client.callTool({
-      name: "gtm_container",
+      name: "gtm_container_write",
       arguments: { action: "remove", accountId: "1", containerId: "2" },
     });
     await client.callTool({ name: "gtm_tag_read", arguments: listArgs });

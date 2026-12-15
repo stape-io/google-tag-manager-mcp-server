@@ -49,7 +49,6 @@ const WRITE_ACTIONS = new Set([
 const NO_ACTION_READ_ONLY = new Set([
   "gtm_auth_status",
   "gtm_guide",
-  "gtag_destination",
   "gtag_destination_read",
 ]);
 // Tools that don't act on a GTM resource keep a name without _read/_write.
@@ -68,15 +67,8 @@ const OPEN_WORLD_TOOLS = new Set(["gtm_template_write"]);
 const ADDITIVE_ACTIONS: string[] = [];
 
 // Migration state: shrinks to empty as tools are split or renamed.
-const NOT_YET_SPLIT = new Set([
-  "gtm_account",
-  "gtm_container",
-  "gtm_environment",
-  "gtm_user_permission",
-  "gtm_version",
-  "gtm_workspace",
-]);
-const NOT_YET_RENAMED = new Set(["gtag_destination", "gtm_version_header"]);
+const NOT_YET_SPLIT = new Set(["gtm_workspace"]);
+const NOT_YET_RENAMED = new Set<string>();
 
 const SPLIT_TOOLS: Array<{
   old: string;
@@ -84,6 +76,36 @@ const SPLIT_TOOLS: Array<{
   write: string[];
   args: Record<string, string>;
 }> = [
+  {
+    old: "gtm_account",
+    read: ["get", "list"],
+    write: ["update"],
+    args: { accountId: "1" },
+  },
+  {
+    old: "gtm_container",
+    read: ["get", "list", "lookup", "snippet"],
+    write: ["create", "update", "remove", "combine", "moveTagId"],
+    args: { accountId: "1", containerId: "1" },
+  },
+  {
+    old: "gtm_environment",
+    read: ["get", "list"],
+    write: ["create", "update", "remove", "reauthorize"],
+    args: { accountId: "1", containerId: "1", environmentId: "1" },
+  },
+  {
+    old: "gtm_user_permission",
+    read: ["get", "list"],
+    write: ["create", "update", "remove"],
+    args: { accountId: "1", userPermissionId: "1" },
+  },
+  {
+    old: "gtm_version",
+    read: ["get", "live"],
+    write: ["publish", "remove", "setLatest", "undelete", "update"],
+    args: { accountId: "1", containerId: "1", containerVersionId: "1" },
+  },
   {
     old: "gtm_folder",
     read: ["get", "list", "entities"],
@@ -175,7 +197,18 @@ const RENAMED_TOOLS: Array<{
   old: string;
   renamed: string;
   call: Record<string, unknown>;
-}> = [];
+}> = [
+  {
+    old: "gtag_destination",
+    renamed: "gtag_destination_read",
+    call: { accountId: "1", containerId: "1" },
+  },
+  {
+    old: "gtm_version_header",
+    renamed: "gtm_version_header_read",
+    call: { action: "latest", accountId: "1", containerId: "1" },
+  },
+];
 
 // Files that tell a model or a person which tool to call.
 const SCANNED_FILES = [
