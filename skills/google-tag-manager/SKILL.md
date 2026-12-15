@@ -9,16 +9,16 @@ Setup: hosted at `https://gtm-mcp.stape.io/mcp` (Google OAuth in the browser), o
 
 ## How the tools are shaped
 
-One tool per GTM resource, with an `action` parameter: `gtm_account_read`, `gtm_account_write`, `gtm_container_read`, `gtm_container_write`, `gtm_workspace`, `gtm_tag_read`, `gtm_tag_write`, `gtm_trigger_read`, `gtm_trigger_write`, `gtm_variable_read`, `gtm_variable_write`, `gtm_built_in_variable_read`, `gtm_built_in_variable_write`, `gtm_folder_read`, `gtm_folder_write`, `gtm_template_read`, `gtm_template_write`, `gtm_client_read`, `gtm_client_write`, `gtm_transformation_read`, `gtm_transformation_write`, `gtm_zone_read`, `gtm_zone_write`, `gtm_environment_read`, `gtm_environment_write`, `gtm_version_read`, `gtm_version_write`, `gtm_version_header_read`, `gtm_gtag_config_read`, `gtm_gtag_config_write`, `gtag_destination_read`, `gtm_user_permission_read`, `gtm_user_permission_write`. Plus `gtm_guide` (best-practice guidance) and `gtm_auth_status` (credential diagnostics).
+One tool per GTM resource, with an `action` parameter: `gtm_account_read`, `gtm_account_write`, `gtm_container_read`, `gtm_container_write`, `gtm_workspace_read`, `gtm_workspace_write`, `gtm_tag_read`, `gtm_tag_write`, `gtm_trigger_read`, `gtm_trigger_write`, `gtm_variable_read`, `gtm_variable_write`, `gtm_built_in_variable_read`, `gtm_built_in_variable_write`, `gtm_folder_read`, `gtm_folder_write`, `gtm_template_read`, `gtm_template_write`, `gtm_client_read`, `gtm_client_write`, `gtm_transformation_read`, `gtm_transformation_write`, `gtm_zone_read`, `gtm_zone_write`, `gtm_environment_read`, `gtm_environment_write`, `gtm_version_read`, `gtm_version_write`, `gtm_version_header_read`, `gtm_gtag_config_read`, `gtm_gtag_config_write`, `gtag_destination_read`, `gtm_user_permission_read`, `gtm_user_permission_write`. Plus `gtm_guide` (best-practice guidance) and `gtm_auth_status` (credential diagnostics).
 
-Navigate top-down: `gtm_account_read` list → `gtm_container_read` list → `gtm_workspace` list → entities in that workspace.
+Navigate top-down: `gtm_account_read` list → `gtm_container_read` list → `gtm_workspace_read` list → entities in that workspace.
 
 ## Rules
 
 1. **Read the guide first.** Call `gtm_guide` with the topic that matches the task (`safeEditing`, `naming`, `audit`, `trackingPlan`, `consentMode`, `serverSide`) before planning changes.
 2. **Updates replace the whole entity.** Always `get` first, apply the change to the full object, and send it back with its `fingerprint`. Anything omitted is deleted.
-3. **Work in a workspace, never live.** Check with `gtm_workspace` `getStatus` and `quickPreview` before creating a version.
-4. **Related changes go together.** Use `gtm_workspace` `bulkUpdate` (temporary IDs `new_1`, `new_2`, ...) so a tag and its new trigger land atomically.
+3. **Work in a workspace, never live.** Check with `gtm_workspace_read` `getStatus` and `quickPreview` before creating a version.
+4. **Related changes go together.** Use `gtm_workspace_write` `bulkUpdate` (temporary IDs `new_1`, `new_2`, ...) so a tag and its new trigger land atomically.
 5. **Prefer gallery templates over Custom HTML.** `gtm_template_write` `importFromGallery` needs `acknowledgePermissions: true` — show the user the permissions the template requests and get consent first.
 6. **Publishing and deleting need explicit user confirmation.** `gtm_version_write` `publish` changes live traffic; `remove` actions are destructive.
 7. **Auth errors:** on a 401/403 call `gtm_auth_status`. It shows whether the token works, when it expires and which scopes are missing.

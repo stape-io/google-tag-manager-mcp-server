@@ -8,12 +8,12 @@ import { READ_ONLY_ANNOTATIONS } from "./toolMetadata.js";
 export const GUIDES = {
   safeEditing: `# Safe editing workflow
 
-1. Never edit the live container directly. Work in a workspace: \`gtm_workspace\` 'list', then 'create' a dedicated one (free containers allow 3 workspaces at a time, including the Default Workspace).
+1. Never edit the live container directly. Work in a workspace: \`gtm_workspace_read\` 'list', then \`gtm_workspace_write\` 'create' a dedicated one (free containers allow 3 workspaces at a time, including the Default Workspace).
 2. Read before you write: 'get' the entity first. Every 'update' is a FULL REPLACE — any field you omit is deleted. Send back the complete object with your change applied, plus the \`fingerprint\` returned by 'get'. A stale fingerprint fails loudly; re-'get' and retry instead of forcing it.
-3. For several related changes (e.g. a trigger plus the tag that uses it), prefer \`gtm_workspace\` 'bulkUpdate': one atomic call, new entities get temporary IDs "new_1", "new_2"... that other entities in the same request can reference.
-4. Check your work: \`gtm_workspace\` 'getStatus' lists changes and merge conflicts; 'quickPreview' compiles the workspace and reports compiler errors without publishing.
+3. For several related changes (e.g. a trigger plus the tag that uses it), prefer \`gtm_workspace_write\` 'bulkUpdate': one atomic call, new entities get temporary IDs "new_1", "new_2"... that other entities in the same request can reference.
+4. Check your work: \`gtm_workspace_read\` 'getStatus' lists changes and merge conflicts; 'quickPreview' compiles the workspace and reports compiler errors without publishing.
 5. If the container moved on since the workspace was created, run 'sync', then resolve any conflicts with 'resolveConflict'.
-6. Ship: \`gtm_workspace\` 'createVersion' (give it a name and notes describing the change), then \`gtm_version_write\` 'publish' with the new containerVersionId and its fingerprint. Publishing affects live traffic — confirm with the user first.
+6. Ship: \`gtm_workspace_write\` 'createVersion' (give it a name and notes describing the change), then \`gtm_version_write\` 'publish' with the new containerVersionId and its fingerprint. Publishing affects live traffic — confirm with the user first.
 7. Rolling back is publishing the previous version (\`gtm_version_header_read\` 'list' to find it), not editing entities back by hand.`,
 
   naming: `# Naming conventions
@@ -43,7 +43,7 @@ Check for:
 6. Consent: non-Google tags with 'consentSettings.consentStatus' "notSet" (Google tags have built-in consent checks); tags that set cookies firing before consent (see the 'consentMode' guide).
 7. Trigger hygiene: tags firing on "All Pages" that only matter on a few; broad click triggers with no filter.
 8. Naming and folder consistency (see the 'naming' guide).
-9. Workspace hygiene: stale workspaces (\`gtm_workspace\` 'list') and versions without names or notes (\`gtm_version_header_read\` 'list').
+9. Workspace hygiene: stale workspaces (\`gtm_workspace_read\` 'list') and versions without names or notes (\`gtm_version_header_read\` 'list').
 10. Access: \`gtm_user_permission_read\` 'list' — remove people who no longer need access; keep publish rights to a few.
 
 Report findings grouped by severity with the entity IDs, and propose fixes before changing anything.`,
@@ -58,7 +58,7 @@ A tracking plan is agreed before implementation and is the contract between mark
 4. Write the dataLayer spec developers implement, e.g. \`dataLayer.push({ event: "purchase", ecommerce: { transaction_id, value, currency, items: [...] } })\`. Push \`{ ecommerce: null }\` before each ecommerce event to clear stale data.
 5. Map it to GTM: a Custom Event trigger per dataLayer event, Data Layer variables per parameter, one tag per event and destination.
 6. Decide the consent category of every destination (see the 'consentMode' guide).
-7. Define QA: how each event is verified (GTM Preview / \`gtm_workspace\` 'quickPreview', GA4 DebugView) before publishing.
+7. Define QA: how each event is verified (GTM Preview / \`gtm_workspace_read\` 'quickPreview', GA4 DebugView) before publishing.
 
 Deliver it as a table: event | trigger | parameters | destinations | consent | status.`,
 

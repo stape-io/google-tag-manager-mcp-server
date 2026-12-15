@@ -7,7 +7,7 @@ import {
 
 const google = useGoogleApiStub();
 
-describe("gtm_workspace bulkUpdate", () => {
+describe("gtm_workspace_write bulkUpdate", () => {
   const trigger = {
     accountId: "1",
     containerId: "2",
@@ -36,7 +36,7 @@ describe("gtm_workspace bulkUpdate", () => {
     google.respond = (): Response =>
       json({ changes: [{ trigger: { triggerId: "10" } }] });
 
-    const { isError, text } = await google.callTool("gtm_workspace", {
+    const { isError, text } = await google.callTool("gtm_workspace_write", {
       ...args,
       changes: [
         { changeStatus: "added", entity: { trigger } },
@@ -61,7 +61,7 @@ describe("gtm_workspace bulkUpdate", () => {
   });
 
   it("refuses an empty change list without calling Google", async () => {
-    const { isError } = await google.callTool("gtm_workspace", {
+    const { isError } = await google.callTool("gtm_workspace_write", {
       ...args,
       changes: [],
     });
@@ -78,7 +78,7 @@ describe("gtm_workspace bulkUpdate", () => {
       { changeStatus: "modified", entity: { trigger } },
     ],
   ])("rejects a change %s at schema validation", async (_, change) => {
-    const { isError, text } = await google.callTool("gtm_workspace", {
+    const { isError, text } = await google.callTool("gtm_workspace_write", {
       ...args,
       changes: [change],
     });

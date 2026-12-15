@@ -66,16 +66,26 @@ const OPEN_WORLD_TOOLS = new Set(["gtm_template_write"]);
 // something. Each such action must be listed here as `tool:action`.
 const ADDITIVE_ACTIONS: string[] = [];
 
-// Migration state: shrinks to empty as tools are split or renamed.
-const NOT_YET_SPLIT = new Set(["gtm_workspace"]);
-const NOT_YET_RENAMED = new Set<string>();
-
 const SPLIT_TOOLS: Array<{
   old: string;
   read: string[];
   write: string[];
   args: Record<string, string>;
 }> = [
+  {
+    old: "gtm_workspace",
+    read: ["get", "list", "getStatus", "quickPreview"],
+    write: [
+      "create",
+      "update",
+      "remove",
+      "createVersion",
+      "sync",
+      "resolveConflict",
+      "bulkUpdate",
+    ],
+    args: { accountId: "1", containerId: "1", workspaceId: "1" },
+  },
   {
     old: "gtm_account",
     read: ["get", "list"],
@@ -284,8 +294,6 @@ describe.each(["legacy", "modern"] as const)(
       await harness.close();
     });
 
-    const migrated = (tool: Tool): boolean => !NOT_YET_SPLIT.has(tool.name);
-
     it("every action is classified", () => {
       const offenders = tools.flatMap((tool) =>
         actionsOf(tool)
@@ -299,7 +307,6 @@ describe.each(["legacy", "modern"] as const)(
 
     it("no tool mixes read and write actions", () => {
       const offenders = tools
-        .filter(migrated)
         .filter((tool) => {
           const actions = actionsOf(tool);
           return (
@@ -312,7 +319,7 @@ describe.each(["legacy", "modern"] as const)(
     });
 
     it("readOnlyHint is true exactly when every action reads", () => {
-      const offenders = tools.filter(migrated).flatMap((tool) => {
+      const offenders = tools.flatMap((tool) => {
         const actions = actionsOf(tool);
         const readsOnly =
           actions.length === 0
@@ -372,7 +379,6 @@ describe.each(["legacy", "modern"] as const)(
 
     it("openWorldHint is true exactly for OPEN_WORLD_TOOLS", () => {
       const offenders = tools
-        .filter(migrated)
         .filter(
           (tool) =>
             (annotationsOf(tool).openWorldHint === true) !==
@@ -389,19 +395,16 @@ describe.each(["legacy", "modern"] as const)(
         "idempotentHint",
         "openWorldHint",
       ] as const;
-      const offenders = tools
-        .filter(migrated)
-        .flatMap((tool) =>
-          hints
-            .filter((hint) => typeof annotationsOf(tool)[hint] !== "boolean")
-            .map((hint) => `${tool.name}: ${hint} is not set`),
-        );
+      const offenders = tools.flatMap((tool) =>
+        hints
+          .filter((hint) => typeof annotationsOf(tool)[hint] !== "boolean")
+          .map((hint) => `${tool.name}: ${hint} is not set`),
+      );
       expect(offenders).toEqual([]);
     });
 
     it("every tool has a unique title of at most 60 characters", () => {
-      const titled = tools.filter(migrated);
-      const offenders = titled
+      const offenders = tools
         .filter(
           (tool) =>
             typeof tool.title !== "string" ||
@@ -410,14 +413,12 @@ describe.each(["legacy", "modern"] as const)(
         )
         .map((tool) => `${tool.name}: title is missing or too long`);
       expect(offenders).toEqual([]);
-      const titles = titled.map((tool) => tool.title);
+      const titles = tools.map((tool) => tool.title);
       expect(new Set(titles).size).toBe(titles.length);
     });
 
     it("every tool name ends in _read or _write, except UTILITY_TOOLS", () => {
       const offenders = tools
-        .filter(migrated)
-        .filter((tool) => !NOT_YET_RENAMED.has(tool.name))
         .filter((tool) => !UTILITY_TOOLS.has(tool.name))
         .filter((tool) => !/_(read|write)$/.test(tool.name))
         .map((tool) => tool.name);
@@ -425,7 +426,7 @@ describe.each(["legacy", "modern"] as const)(
     });
 
     it("no tool's text names an action it does not offer", () => {
-      const offenders = tools.filter(migrated).flatMap((tool) => {
+      const offenders = tools.flatMap((tool) => {
         const own = new Set(actionsOf(tool));
         if (own.size === 0) return [];
         const text = `${tool.description ?? ""} ${JSON.stringify(tool.inputSchema)}`;

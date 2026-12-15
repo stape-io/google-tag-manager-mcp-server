@@ -291,7 +291,7 @@ describe("hosted snapshot cache", () => {
     await call(
       { ...args, action: "sync" },
       { ...props, clientId: "client-2" },
-      "gtm_workspace",
+      "gtm_workspace_write",
     );
     await call(args);
     expect(google).toHaveBeenCalledTimes(3);

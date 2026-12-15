@@ -171,7 +171,7 @@ try {
     4,
     "a separate Google user has an isolated snapshot",
   );
-  await call("gtm_workspace", { ...args, action: "sync" });
+  await call("gtm_workspace_write", { ...args, action: "sync" });
   await call("gtm_tag_read", args);
   assert.equal(
     calls.length,

@@ -3955,7 +3955,70 @@
     "title": "Publish or edit GTM container versions"
   },
   {
-    "description": "Performs various workspace operations including create, get, list, update, remove, createVersion, getStatus, sync, quickPreview, resolveConflict, and bulkUpdate actions. 'bulkUpdate' applies several entity changes atomically in one call. The 'list' action returns up to 50 items per page.",
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Reads GTM workspaces (get, list, getStatus, quickPreview). Never changes anything. 'getStatus' lists the workspace's changes and merge conflicts; 'quickPreview' compiles the workspace and reports compiler errors without publishing. The 'list' action returns up to 50 items per page.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "accountId": {
+          "description": "The unique ID of the GTM Account containing the workspace.",
+          "type": "string"
+        },
+        "action": {
+          "description": "The GTM workspace read to perform. Must be one of: 'get', 'list', 'getStatus', 'quickPreview'.",
+          "enum": [
+            "get",
+            "list",
+            "getStatus",
+            "quickPreview"
+          ],
+          "type": "string"
+        },
+        "containerId": {
+          "description": "The unique ID of the GTM Container containing the workspace.",
+          "type": "string"
+        },
+        "itemsPerPage": {
+          "default": 50,
+          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "number"
+        },
+        "page": {
+          "default": 1,
+          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
+          "minimum": 1,
+          "type": "number"
+        },
+        "workspaceId": {
+          "description": "The unique ID of the GTM Workspace. Required for 'get', 'getStatus', and 'quickPreview' actions.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "accountId",
+        "containerId"
+      ],
+      "type": "object"
+    },
+    "name": "gtm_workspace_read",
+    "title": "Read GTM workspaces"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Changes GTM workspaces (create, update, remove, createVersion, sync, resolveConflict, bulkUpdate). Use gtm_workspace_read to look them up first. 'bulkUpdate' applies several entity changes atomically in one call.",
     "inputSchema": {
       "$defs": {
         "GtmEntity": {
@@ -4986,17 +5049,13 @@
           "type": "string"
         },
         "action": {
-          "description": "The workspace operation to perform. Must be one of: 'create', 'get', 'list', 'update', 'remove', 'createVersion', 'getStatus', 'sync', 'quickPreview', 'resolveConflict', 'bulkUpdate'.",
+          "description": "The GTM workspace change to make. Must be one of: 'create', 'update', 'remove', 'createVersion', 'sync', 'resolveConflict', 'bulkUpdate'.",
           "enum": [
             "create",
-            "get",
-            "list",
             "update",
             "remove",
             "createVersion",
-            "getStatus",
             "sync",
-            "quickPreview",
             "resolveConflict",
             "bulkUpdate"
           ],
@@ -5007,7 +5066,7 @@
           "type": "string"
         },
         "changes": {
-          "description": "The entity changes for 'bulkUpdate' action, applied atomically. Each item is { changeStatus, entity }, e.g. { changeStatus: 'added', entity: { trigger: {...} } }. New entities must use unique temporary IDs of the form 'new_1', 'new_2', ... in their ID field; other entities in the same request can reference them by that ID (e.g. a new tag's firingTriggerId). Updated entities are full replacements - send the complete entity from 'get', including its fingerprint.",
+          "description": "The entity changes for 'bulkUpdate' action, applied atomically. Each item is { changeStatus, entity }, e.g. { changeStatus: 'added', entity: { trigger: {...} } }. New entities must use unique temporary IDs of the form 'new_1', 'new_2', ... in their ID field; other entities in the same request can reference them by that ID (e.g. a new tag's firingTriggerId). Updated entities are full replacements - send the complete entity as its read tool returns it (e.g. gtm_tag_read), including its fingerprint.",
           "items": {
             "properties": {
               "changeStatus": {
@@ -5037,7 +5096,7 @@
           "type": "string"
         },
         "createOrUpdateConfig": {
-          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM workspace resource, except IDs. 'update' replaces the entire workspace — any field omitted here is deleted. Always run 'get' first and send back the complete object with your modifications applied.",
+          "description": "Configuration for 'create' and 'update' actions. All fields correspond to the GTM workspace resource, except IDs. 'update' replaces the entire workspace — any field omitted here is deleted. Always read it with gtm_workspace_read first and send back the complete object with your modifications applied.",
           "properties": {
             "description": {
               "description": "Workspace description.",
@@ -5062,21 +5121,8 @@
           "description": "Fingerprint for optimistic concurrency control. Required for 'update' and 'resolveConflict' actions.",
           "type": "string"
         },
-        "itemsPerPage": {
-          "default": 50,
-          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
-          "maximum": 50,
-          "minimum": 1,
-          "type": "number"
-        },
-        "page": {
-          "default": 1,
-          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
-          "minimum": 1,
-          "type": "number"
-        },
         "workspaceId": {
-          "description": "The unique ID of the GTM Workspace. Required for all actions except 'create' and 'list'.",
+          "description": "The unique ID of the GTM Workspace. Required for all actions except 'create'.",
           "type": "string"
         }
       },
@@ -5087,7 +5133,8 @@
       ],
       "type": "object"
     },
-    "name": "gtm_workspace"
+    "name": "gtm_workspace_write",
+    "title": "Edit GTM workspaces"
   },
   {
     "annotations": {
