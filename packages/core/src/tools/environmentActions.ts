@@ -233,7 +233,7 @@ export const environmentActions = (
     "gtm_environment_read",
     {
       title: "Read GTM environments",
-      description: `Reads GTM environments (get, list). Never changes anything.  The 'list' action returns up to ${ITEMS_PER_PAGE} items per page.`,
+      description: `Reads GTM environments (get, list). Never changes anything. The 'list' action returns up to ${ITEMS_PER_PAGE} items per page.`,
       inputSchema: z.object({
         action: z
           .enum(READ_ACTIONS)

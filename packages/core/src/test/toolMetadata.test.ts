@@ -235,6 +235,8 @@ const SCANNED_FILES = [
   "scripts/local-station/run.mjs",
   "scripts/local-station/worker.ts",
   "docs/gtm-production-rollout.md",
+  "docs/gtm-quota-qa-plan.md",
+  "apps/worker/README.md",
 ];
 // `gtag_config` alone is a Google API resource path, not a tool name, so
 // gtag_ names are matched only as gtag_destination with an optional suffix.
@@ -263,6 +265,9 @@ const actionsOf = (tool: Tool): string[] => {
 const annotationsOf = (tool: Tool): Annotations =>
   (tool.annotations ?? {}) as Annotations;
 
+// The SDK reports an unknown tool as a thrown ProtocolError today, but either
+// a thrown error or an isError result tells a client the same thing, so both
+// are accepted on purpose; the message must still name the missing tool.
 const errorText = async (
   harness: McpHarness,
   name: string,
@@ -348,6 +353,18 @@ describe.each(["legacy", "modern"] as const)(
           idempotentHint: true,
         });
       }
+    });
+
+    it("every _read tool's description says it never changes anything", () => {
+      const offenders = tools
+        .filter((tool) => tool.name.endsWith("_read"))
+        .filter(
+          (tool) =>
+            !tool.description?.startsWith("Reads ") ||
+            !tool.description.includes("Never changes anything."),
+        )
+        .map((tool) => tool.name);
+      expect(offenders).toEqual([]);
     });
 
     it("every _write tool is not read-only", () => {
@@ -457,15 +474,20 @@ describe.each(["legacy", "modern"] as const)(
         const getAccessToken = vi.fn(async () => "test-access-token");
         const spy = await createHarness({ era, auth: { getAccessToken } });
         try {
-          for (const action of write) {
-            const result = await spy.client.callTool({
-              name: `${old}_read`,
-              arguments: { action, ...args },
-            });
-            expect(result.isError, `${old}_read ${action}`).toBe(true);
-            expect(JSON.stringify(result.content)).toMatch(
-              /input validation error/i,
-            );
+          for (const [tool, actions] of [
+            [`${old}_read`, write],
+            [`${old}_write`, read],
+          ] as const) {
+            for (const action of actions) {
+              const result = await spy.client.callTool({
+                name: tool,
+                arguments: { action, ...args },
+              });
+              expect(result.isError, `${tool} ${action}`).toBe(true);
+              expect(JSON.stringify(result.content)).toMatch(
+                /input validation error/i,
+              );
+            }
           }
           expect(getAccessToken).not.toHaveBeenCalled();
 

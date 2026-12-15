@@ -22,7 +22,7 @@ export const destinationActions = (
     {
       title: "List Google tag destinations",
       annotations: READ_ONLY_ANNOTATIONS,
-      description: `Lists the Google Tag destinations listed under https://tagmanager.google.com/#/home#tags. This is not the classic GTM "destination" concept from the tagmanager.google.com UI; passing a regular GTM Container ID here typically returns no results. It only returns data for Google Tag IDs, i.e. the tags listed under tagmanager.google.com/#/home#tags. Returns up to ${ITEMS_PER_PAGE} items per page. Note: this is the only action the underlying Google API still supports; 'get' and 'link' are deprecated by Google, and 'unlink' was never part of the API.`,
+      description: `Reads the Google Tag destinations listed under https://tagmanager.google.com/#/home#tags. Never changes anything. This is not the classic GTM "destination" concept from the tagmanager.google.com UI; passing a regular GTM Container ID here typically returns no results. It only returns data for Google Tag IDs, i.e. the tags listed under tagmanager.google.com/#/home#tags. Returns up to ${ITEMS_PER_PAGE} items per page. Note: this is the only action the underlying Google API still supports; 'get' and 'link' are deprecated by Google, and 'unlink' was never part of the API.`,
       inputSchema: z.object({
         accountId: z
           .string()

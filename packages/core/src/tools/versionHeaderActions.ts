@@ -24,7 +24,7 @@ export const versionHeaderActions = (
     {
       title: "Read GTM version headers",
       annotations: READ_ONLY_ANNOTATIONS,
-      description: `Performs all container version header operations: list, latest. The 'list' action returns up to ${ITEMS_PER_PAGE} items per page.`,
+      description: `Reads GTM container version headers (list, latest). Never changes anything. The 'list' action returns up to ${ITEMS_PER_PAGE} items per page.`,
       inputSchema: z.object({
         action: z
           .enum(["list", "latest"])

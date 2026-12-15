@@ -6,7 +6,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Lists the Google Tag destinations listed under https://tagmanager.google.com/#/home#tags. This is not the classic GTM \"destination\" concept from the tagmanager.google.com UI; passing a regular GTM Container ID here typically returns no results. It only returns data for Google Tag IDs, i.e. the tags listed under tagmanager.google.com/#/home#tags. Returns up to 50 items per page. Note: this is the only action the underlying Google API still supports; 'get' and 'link' are deprecated by Google, and 'unlink' was never part of the API.",
+    "description": "Reads the Google Tag destinations listed under https://tagmanager.google.com/#/home#tags. Never changes anything. This is not the classic GTM \"destination\" concept from the tagmanager.google.com UI; passing a regular GTM Container ID here typically returns no results. It only returns data for Google Tag IDs, i.e. the tags listed under tagmanager.google.com/#/home#tags. Returns up to 50 items per page. Note: this is the only action the underlying Google API still supports; 'get' and 'link' are deprecated by Google, and 'unlink' was never part of the API.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
@@ -746,7 +746,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Reads GTM environments (get, list). Never changes anything.  The 'list' action returns up to 50 items per page.",
+    "description": "Reads GTM environments (get, list). Never changes anything. The 'list' action returns up to 50 items per page.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
@@ -2644,7 +2644,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Performs all container version header operations: list, latest. The 'list' action returns up to 50 items per page.",
+    "description": "Reads GTM container version headers (list, latest). Never changes anything. The 'list' action returns up to 50 items per page.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
