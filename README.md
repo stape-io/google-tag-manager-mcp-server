@@ -45,7 +45,7 @@ Tools reach Google through a `GtmAuthProvider` (`getAccessToken(): Promise<strin
 
 ## Installation
 
-This server comes in two flavours: Hosted server and Local CLI. Both give you the same 20 GTM tools; the difference is who handles Google auth.
+This server comes in two flavours: Hosted server and Local CLI. Both give you the same 36 GTM tools; the difference is who handles Google auth. Each GTM resource has a `_read` tool and a `_write` tool, so your MCP client can approve reads separately from changes; upgrading from 6.x, see [Migrating from 6.x](packages/cli/README.md#migrating-from-6x).
 
 | | Hosted server | Local CLI |
 | --- | --- | --- |
@@ -365,7 +365,7 @@ If tools fail with 401/403 errors, ask your assistant to run `gtm_auth_status`. 
 
 **MCP Server Name Length Limit**
 
-Some MCP clients (like Cursor AI) have a 60-character limit for the combined MCP server name + tool name length. If you use a longer server name in your configuration (e.g., `gtm-mcp-server-your-additional-long-name`), some tools may be filtered out.
+Some MCP clients (like Cursor AI) have a 60-character limit for the combined MCP server name + tool name length. The longest tool name, `gtm_built_in_variable_write`, has 27 characters, so a server name longer than 33 characters (e.g., `gtm-mcp-server-your-additional-long-name`) can get some tools filtered out.
 
 To avoid this issue:
 - Use shorter server names in your MCP configuration (e.g., `gtm-mcp-server`)

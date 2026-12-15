@@ -189,6 +189,7 @@ cancellations remain distinct from timeouts. The local scheduler rejects a new r
 ## Also exported
 
 - `tools` — the default tool registrations, and each action module individually.
+- `READ_ONLY_ANNOTATIONS` and `writeAnnotations({ idempotent, openWorld })` — the MCP annotations the built-in tools declare, for custom tools that should match them.
 - All request schemas (`TagSchema`, `TriggerSchema`, `VariableSchema`, …).
 - `GTM_API_SCOPES` / `GTM_OAUTH_SCOPES`, `GOOGLE_AUTHORIZE_URL`, `GOOGLE_TOKEN_URL`.
 - `getTagManagerClient(auth)`, `createErrorResponse`, pagination helpers.

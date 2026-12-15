@@ -238,6 +238,8 @@ const SCANNED_FILES = [
 // `gtag_config` alone is a Google API resource path, not a tool name, so
 // gtag_ names are matched only as gtag_destination with an optional suffix.
 const TOOL_NAME = /\b(gtm_[a-z_]+|gtag_destination(?:_[a-z]+)?)\b/g;
+// From the "Migrating from …" heading to the next heading.
+const MIGRATION_SECTION = /^#+ Migrating from[\s\S]*?(?=^#)/m;
 const TOOL_ACTION_PAIR =
   /\\?`(gtm_[a-z_]+|gtag_destination(?:_[a-z]+)?)\\?`\s*(?:with action\s*)?\\?[`']([A-Za-z]+)\\?[`']/g;
 
@@ -497,7 +499,11 @@ describe.each(["legacy", "modern"] as const)(
     it("every tool name in docs and prompts is registered, and every named tool/action pair exists", () => {
       const offenders: string[] = [];
       for (const file of SCANNED_FILES) {
-        const text = readFileSync(join(REPO_ROOT, file), "utf-8");
+        // The migration table names removed tools on purpose.
+        const text = readFileSync(join(REPO_ROOT, file), "utf-8").replace(
+          MIGRATION_SECTION,
+          "",
+        );
         for (const [, name] of text.matchAll(TOOL_NAME)) {
           if (!byName.has(name) && !WORKER_ONLY_TOOLS.has(name)) {
             offenders.push(`${file}: ${name} is not a registered tool`);
