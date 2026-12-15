@@ -7,7 +7,6 @@ import { tools as defaultTools } from "./tools/index.js";
 import { GtmToolContext, GtmToolRegistration } from "./types/index.js";
 import { PACKAGE_VERSION } from "./version.js";
 import { getServerGtmRuntime } from "./utils/createGtmRuntime.js";
-import { withGtmIdGuard } from "./utils/gtmIdGuard.js";
 
 export type CreateGtmMcpServerOptions = GtmToolContext & {
   serverInfo?: Partial<Implementation>;
@@ -25,10 +24,8 @@ export function registerGtmTools(
   registrations: GtmToolRegistration[] = defaultTools,
 ): McpServer {
   const runtime = context.runtime ?? getServerGtmRuntime(server);
-  // Every tool refuses IDs that would rewrite the Google request URL.
-  const guarded = withGtmIdGuard(server);
   registrations.forEach((register) =>
-    register(guarded, { ...context, runtime }),
+    register(server, { ...context, runtime }),
   );
   return server;
 }

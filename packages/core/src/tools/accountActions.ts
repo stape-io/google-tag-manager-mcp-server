@@ -10,6 +10,7 @@ import {
   log,
 } from "../utils/index.js";
 import { READ_ONLY_ANNOTATIONS, writeAnnotations } from "./toolMetadata.js";
+import { withGtmIdPatterns } from "../schemas/GtmIdSchema.js";
 
 const PayloadSchema = AccountSchema.omit({
   accountId: true,
@@ -18,12 +19,12 @@ const PayloadSchema = AccountSchema.omit({
 const READ_ACTIONS = ["get", "list"] as const;
 const WRITE_ACTIONS = ["update"] as const;
 
-const fields = {
+const fields = withGtmIdPatterns({
   accountId: z.string().describe("The unique ID of the GTM Account."),
   config: PayloadSchema.optional().describe(
     "Configuration for 'update' action. All fields correspond to the GTM Account resource. 'update' replaces the entire account — any field omitted here is deleted. Always read it with gtm_account_read first and send back the complete object with your modifications applied.",
   ),
-};
+});
 
 type AccountArgs = {
   action: (typeof READ_ACTIONS)[number] | (typeof WRITE_ACTIONS)[number];
@@ -113,7 +114,9 @@ export const accountActions = (
           .describe(
             "The GTM account read to perform. Must be one of: 'get', 'list'.",
           ),
-        accountId: fields.accountId,
+        accountId: fields.accountId
+          .optional()
+          .describe("The unique ID of the GTM Account. Required for 'get'."),
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },

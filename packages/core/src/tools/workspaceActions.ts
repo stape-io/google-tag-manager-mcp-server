@@ -24,6 +24,7 @@ import {
 import { READ_ONLY_ANNOTATIONS, writeAnnotations } from "./toolMetadata.js";
 import Schema$Entity = tagmanager_v2.Schema$Entity;
 import Schema$Workspace = tagmanager_v2.Schema$Workspace;
+import { withGtmIdPatterns } from "../schemas/GtmIdSchema.js";
 
 const EntitySchema = z
   .union([
@@ -71,7 +72,7 @@ const WRITE_ACTIONS = [
   "bulkUpdate",
 ] as const;
 
-const fields = {
+const fields = withGtmIdPatterns({
   accountId: z
     .string()
     .describe("The unique ID of the GTM Account containing the workspace."),
@@ -123,7 +124,7 @@ const fields = {
     .describe(
       `Number of items to return per page (1-${ITEMS_PER_PAGE}). Default: ${ITEMS_PER_PAGE}. Use lower values if experiencing response issues.`,
     ),
-};
+});
 
 type WorkspaceArgs = {
   action: (typeof READ_ACTIONS)[number] | (typeof WRITE_ACTIONS)[number];

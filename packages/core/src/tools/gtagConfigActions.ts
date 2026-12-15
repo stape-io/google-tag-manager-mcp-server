@@ -13,6 +13,7 @@ import {
 } from "../utils/index.js";
 import { READ_ONLY_ANNOTATIONS, writeAnnotations } from "./toolMetadata.js";
 import Schema$GtagConfig = tagmanager_v2.Schema$GtagConfig;
+import { withGtmIdPatterns } from "../schemas/GtmIdSchema.js";
 
 const PayloadSchema = GtagConfigSchema.omit({
   accountId: true,
@@ -27,7 +28,7 @@ const ITEMS_PER_PAGE = 50;
 const READ_ACTIONS = ["get", "list"] as const;
 const WRITE_ACTIONS = ["create", "update", "remove"] as const;
 
-const fields = {
+const fields = withGtmIdPatterns({
   accountId: z
     .string()
     .describe(
@@ -73,7 +74,7 @@ const fields = {
     .describe(
       `Number of items to return per page (1-${ITEMS_PER_PAGE}). Default: ${ITEMS_PER_PAGE}. Use lower values if experiencing response issues.`,
     ),
-};
+});
 
 type GtagConfigArgs = {
   action: (typeof READ_ACTIONS)[number] | (typeof WRITE_ACTIONS)[number];

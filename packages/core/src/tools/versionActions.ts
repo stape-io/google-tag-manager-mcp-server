@@ -15,6 +15,7 @@ import {
 } from "../utils/index.js";
 import { READ_ONLY_ANNOTATIONS, writeAnnotations } from "./toolMetadata.js";
 import Schema$ContainerVersion = tagmanager_v2.Schema$ContainerVersion;
+import { withGtmIdPatterns } from "../schemas/GtmIdSchema.js";
 
 const PayloadSchema = ContainerVersionSchema.omit({
   accountId: true,
@@ -31,7 +32,7 @@ const WRITE_ACTIONS = [
   "update",
 ] as const;
 
-const fields = {
+const fields = withGtmIdPatterns({
   accountId: z
     .string()
     .describe(
@@ -93,7 +94,7 @@ const fields = {
     .describe(
       "Include counts and metadata for all resource types. Only used when resourceType is specified.",
     ),
-};
+});
 
 type VersionArgs = {
   action: (typeof READ_ACTIONS)[number] | (typeof WRITE_ACTIONS)[number];

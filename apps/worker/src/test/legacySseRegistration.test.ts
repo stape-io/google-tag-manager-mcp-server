@@ -93,7 +93,7 @@ it("registers the v2 tool set on a v1 McpServer, as /sse does", async () => {
 
   // The failure mode worth catching: v1 silently turning a v2-shaped
   // `inputSchema` into an empty/degenerate JSON Schema.
-  const account = tools.find((tool) => tool.name === "gtm_account_read");
+  const account = tools.find((tool) => tool.name === "gtm_container_read");
 
   expect(Object.keys(account?.inputSchema?.properties ?? {})).toContain(
     "action",
@@ -102,7 +102,7 @@ it("registers the v2 tool set on a v1 McpServer, as /sse does", async () => {
   // Same failure mode, at dispatch: a missing required argument must be
   // rejected by zod validation before any real network call is attempted.
   const result = await client.callTool({
-    name: "gtm_account_read",
+    name: "gtm_container_read",
     arguments: { action: "get" },
   });
   expect(result.isError).toBe(true);

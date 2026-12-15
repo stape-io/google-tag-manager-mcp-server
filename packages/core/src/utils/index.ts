@@ -10,4 +10,3 @@ export * from "./gtmCacheTimeout.js";
 export * from "./gtmRequestScheduler.js";
 export * from "./gtmScheduledAdapter.js";
 export * from "./gtmRequestPolicy.js";
-export * from "./gtmIdGuard.js";

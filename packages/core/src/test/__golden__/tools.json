@@ -12,10 +12,12 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the destination.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "containerId": {
           "description": "The unique ID of the GTM Container (or Google Tag) containing the destination.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "itemsPerPage": {
@@ -53,7 +55,8 @@
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
         "accountId": {
-          "description": "The unique ID of the GTM Account.",
+          "description": "The unique ID of the GTM Account. Required for 'get'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -66,8 +69,7 @@
         }
       },
       "required": [
-        "action",
-        "accountId"
+        "action"
       ],
       "type": "object"
     },
@@ -87,6 +89,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -170,6 +173,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the built-in variable.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -181,6 +185,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the built-in variable.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "itemsPerPage": {
@@ -202,6 +207,7 @@
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the built-in variable.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -229,6 +235,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the built-in variable.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -242,6 +249,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the built-in variable.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "type": {
@@ -257,6 +265,7 @@
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the built-in variable.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -284,6 +293,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the client.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -296,10 +306,12 @@
         },
         "clientId": {
           "description": "The unique ID of the GTM Client. Required for 'get'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the client.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "itemsPerPage": {
@@ -317,6 +329,7 @@
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the client.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -381,6 +394,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the client.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -395,10 +409,12 @@
         },
         "clientId": {
           "description": "The unique ID of the GTM Client. Required for 'update', 'remove', and 'revert' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the client.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -444,6 +460,7 @@
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the client.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -471,6 +488,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the container.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -485,10 +503,12 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container. Required for 'get' and 'snippet' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "destinationId": {
           "description": "The destination ID linked to a GTM Container (e.g., AW-123456789). Required for the 'lookup' action.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "itemsPerPage": {
@@ -527,6 +547,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the container.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -549,6 +570,7 @@
             },
             "fromContainerId": {
               "description": "The ID of the source container whose data will be merged.",
+              "pattern": "^[A-Za-z0-9_-]*$",
               "type": "string"
             },
             "settingSource": {
@@ -557,6 +579,7 @@
             },
             "toContainerId": {
               "description": "The ID of the target container to merge data into.",
+              "pattern": "^[A-Za-z0-9_-]*$",
               "type": "string"
             }
           },
@@ -568,6 +591,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container. Required for 'update', 'remove', 'combine', and 'moveTagId' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -752,6 +776,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the environment.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -764,10 +789,12 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the environment.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "environmentId": {
           "description": "The unique ID of the GTM Environment. Required for 'get'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "itemsPerPage": {
@@ -807,6 +834,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the environment.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -821,6 +849,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the environment.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -877,6 +906,7 @@
         },
         "environmentId": {
           "description": "The unique ID of the GTM Environment. Required for 'update', 'remove', and 'reauthorize' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "fingerprint": {
@@ -907,6 +937,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the folder.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -920,10 +951,12 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the folder.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "folderId": {
           "description": "The unique ID of the GTM Folder. Required for 'get' and 'entities' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "itemsPerPage": {
@@ -941,6 +974,7 @@
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the folder.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -968,6 +1002,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the folder.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -983,6 +1018,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the folder.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -1009,6 +1045,7 @@
         },
         "folderId": {
           "description": "The unique ID of the GTM Folder. Required for 'update', 'remove', 'revert', and 'moveEntitiesToFolder' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "tagId": {
@@ -1034,6 +1071,7 @@
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the folder.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -1061,6 +1099,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the Google tag config.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -1073,10 +1112,12 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the Google tag config.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "gtagConfigId": {
           "description": "The unique ID of the Google tag config. Required for 'get'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "itemsPerPage": {
@@ -1094,6 +1135,7 @@
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the Google tag config.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -1158,6 +1200,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the Google tag config.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -1171,6 +1214,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the Google tag config.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -1200,10 +1244,12 @@
         },
         "gtagConfigId": {
           "description": "The unique ID of the Google tag config. Required for 'update' and 'remove' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the Google tag config.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -1263,6 +1309,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the tag.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -1275,6 +1322,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the tag.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "fresh": {
@@ -1297,10 +1345,12 @@
         },
         "tagId": {
           "description": "The unique ID of the GTM tag. Required for 'get'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the tag.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -1365,6 +1415,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the tag.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -1379,6 +1430,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the tag.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -1525,10 +1577,12 @@
         },
         "tagId": {
           "description": "The unique ID of the GTM tag. Required for 'update', 'remove', and 'revert' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the tag.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -1556,6 +1610,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the custom template.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -1568,6 +1623,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the custom template.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "itemsPerPage": {
@@ -1585,10 +1641,12 @@
         },
         "templateId": {
           "description": "The unique ID of the GTM custom template. Required for 'get'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the custom template.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -1616,6 +1674,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the custom template.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "acknowledgePermissions": {
@@ -1635,6 +1694,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the custom template.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -1711,10 +1771,12 @@
         },
         "templateId": {
           "description": "The unique ID of the GTM custom template. Required for 'update', 'remove', and 'revert' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the custom template.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -1742,6 +1804,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the transformation.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -1754,6 +1817,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the transformation.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "itemsPerPage": {
@@ -1771,10 +1835,12 @@
         },
         "transformationId": {
           "description": "The unique ID of the GTM transformation. Required for 'get'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the transformation.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -1839,6 +1905,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the transformation.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -1853,6 +1920,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the transformation.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -1894,10 +1962,12 @@
         },
         "transformationId": {
           "description": "The unique ID of the GTM transformation. Required for 'update', 'remove', and 'revert' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the transformation.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -1925,6 +1995,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the trigger.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -1937,6 +2008,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the trigger.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "fresh": {
@@ -1959,10 +2031,12 @@
         },
         "triggerId": {
           "description": "The unique ID of the GTM trigger. Required for 'get'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the trigger.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -2027,6 +2101,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the trigger.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -2041,6 +2116,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the trigger.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -2219,10 +2295,12 @@
         },
         "triggerId": {
           "description": "The unique ID of the GTM trigger. Required for 'update', 'remove', and 'revert' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the trigger.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -2250,6 +2328,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the user permission.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -2275,6 +2354,7 @@
         },
         "userPermissionId": {
           "description": "The unique ID of the user permission. Required for 'get'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -2300,6 +2380,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the user permission.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -2370,6 +2451,7 @@
         },
         "userPermissionId": {
           "description": "The unique ID of the user permission. Required for 'update' and 'remove' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -2395,6 +2477,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the variable.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -2407,6 +2490,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the variable.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "fresh": {
@@ -2429,10 +2513,12 @@
         },
         "variableId": {
           "description": "The unique ID of the GTM variable. Required for 'get'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the variable.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -2497,6 +2583,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the variable.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -2511,6 +2598,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the variable.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -2619,10 +2707,12 @@
         },
         "variableId": {
           "description": "The unique ID of the GTM variable. Required for 'update', 'remove', and 'revert' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the variable.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -2650,6 +2740,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the container.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -2662,6 +2753,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "includeDeleted": {
@@ -2705,6 +2797,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the container version.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -2717,10 +2810,12 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the version.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "containerVersionId": {
           "description": "The unique ID of the GTM container version. Required for 'get'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "includeSummary": {
@@ -2818,6 +2913,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the container version.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -2833,10 +2929,12 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the version.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "containerVersionId": {
           "description": "The unique ID of the GTM container version. Required for 'publish', 'remove', 'setLatest', 'undelete', and 'update' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -3967,6 +4065,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the workspace.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -3981,6 +4080,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the workspace.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "itemsPerPage": {
@@ -3998,6 +4098,7 @@
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace. Required for 'get', 'getStatus', and 'quickPreview' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -5046,6 +5147,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the workspace.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -5093,6 +5195,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the workspace.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -5123,6 +5226,7 @@
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace. Required for all actions except 'create'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -5149,6 +5253,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the zone.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -5161,6 +5266,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the zone.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "itemsPerPage": {
@@ -5178,10 +5284,12 @@
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the zone.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "zoneId": {
           "description": "The unique ID of the GTM Zone. Required for 'get'.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
@@ -5246,6 +5354,7 @@
       "properties": {
         "accountId": {
           "description": "The unique ID of the GTM Account containing the zone.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "action": {
@@ -5260,6 +5369,7 @@
         },
         "containerId": {
           "description": "The unique ID of the GTM Container containing the zone.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "createOrUpdateConfig": {
@@ -5363,10 +5473,12 @@
         },
         "workspaceId": {
           "description": "The unique ID of the GTM Workspace containing the zone.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
         "zoneId": {
           "description": "The unique ID of the GTM Zone. Required for 'update', 'remove', and 'revert' actions.",
+          "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }
       },
