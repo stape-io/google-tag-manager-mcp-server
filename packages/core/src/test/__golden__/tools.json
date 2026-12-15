@@ -1,5 +1,11 @@
 [
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
     "description": "Lists the Google Tag destinations listed under https://tagmanager.google.com/#/home#tags. This is not the classic GTM \"destination\" concept from the tagmanager.google.com UI; passing a regular GTM Container ID here typically returns no results. It only returns data for Google Tag IDs, i.e. the tags listed under tagmanager.google.com/#/home#tags. Returns up to 50 items per page. Note: this is the only action the underlying Google API still supports; 'get' and 'link' are deprecated by Google, and 'unlink' was never part of the API.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -32,7 +38,8 @@
       ],
       "type": "object"
     },
-    "name": "gtag_destination"
+    "name": "gtag_destination",
+    "title": "List Google tag destinations"
   },
   {
     "description": "Performs all account-related operations: get, list, update. Use the 'action' parameter to select the operation.",
@@ -98,12 +105,19 @@
     "name": "gtm_account"
   },
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
     "description": "Diagnoses this server's Google credentials: whether an access token can be obtained, whether Google accepts it, which Tag Manager scopes it grants and how long until it expires. Call it when other GTM tools fail with 401/403 errors, before retrying. Never returns the token itself and makes no Tag Manager API calls.",
     "inputSchema": {
       "properties": {},
       "type": "object"
     },
-    "name": "gtm_auth_status"
+    "name": "gtm_auth_status",
+    "title": "Check GTM sign-in status"
   },
   {
     "description": "Performs all built-in variable operations: create, list, remove, revert. The 'list' action returns up to itemsPerPage items per page.",
@@ -874,6 +888,12 @@
     "name": "gtm_gtag_config"
   },
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
     "description": "Returns Google Tag Manager best-practice guidance and step-by-step workflows as markdown. Read the relevant topic before planning changes: 'safeEditing' (workspace -> edit -> preview -> version -> publish, with this server's tools), 'naming' (naming conventions), 'audit' (container audit checklist), 'trackingPlan' (building a tracking plan and dataLayer spec), 'consentMode' (Consent Mode v2 setup), 'serverSide' (server-side tagging). Makes no API calls.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -896,7 +916,8 @@
       ],
       "type": "object"
     },
-    "name": "gtm_guide"
+    "name": "gtm_guide",
+    "title": "Read GTM best-practice guides"
   },
   {
     "description": "Performs all GTM tag operations: create, get, list, update, remove, revert. The 'list' action returns up to 20 items per page.",
@@ -3199,6 +3220,12 @@
     "name": "gtm_version"
   },
   {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
     "description": "Performs all container version header operations: list, latest. The 'list' action returns up to 50 items per page.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -3244,7 +3271,8 @@
       ],
       "type": "object"
     },
-    "name": "gtm_version_header"
+    "name": "gtm_version_header",
+    "title": "Read GTM version headers"
   },
   {
     "description": "Performs various workspace operations including create, get, list, update, remove, createVersion, getStatus, sync, quickPreview, resolveConflict, and bulkUpdate actions. 'bulkUpdate' applies several entity changes atomically in one call. The 'list' action returns up to 50 items per page.",

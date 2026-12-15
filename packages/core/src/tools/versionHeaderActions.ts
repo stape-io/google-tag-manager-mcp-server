@@ -11,6 +11,7 @@ import {
   paginateArray,
 } from "../utils/index.js";
 import Schema$ContainerVersionHeader = tagmanager_v2.Schema$ContainerVersionHeader;
+import { READ_ONLY_ANNOTATIONS } from "./toolMetadata.js";
 
 const ITEMS_PER_PAGE = 50;
 
@@ -21,6 +22,8 @@ export const versionHeaderActions = (
   server.registerTool(
     "gtm_version_header",
     {
+      title: "Read GTM version headers",
+      annotations: READ_ONLY_ANNOTATIONS,
       description: `Performs all container version header operations: list, latest. The 'list' action returns up to ${ITEMS_PER_PAGE} items per page.`,
       inputSchema: z.object({
         action: z

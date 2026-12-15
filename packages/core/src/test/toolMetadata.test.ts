@@ -1,0 +1,404 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Tool } from "@modelcontextprotocol/server";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { useGoogleApiStub } from "./googleApiStub.js";
+import { createHarness, McpHarness } from "./mcpHarness.js";
+
+/**
+ * Registry-wide metadata rules, checked against the real `tools/list` that
+ * createGtmMcpServer() serves in both protocol eras. The classification of
+ * actions lives here, not in production code, so these tests check the
+ * annotations instead of restating them.
+ */
+
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
+
+const READ_ACTIONS = new Set([
+  "get",
+  "list",
+  "lookup",
+  "snippet",
+  "entities",
+  "live",
+  "latest",
+  "getStatus",
+  "quickPreview",
+]);
+const WRITE_ACTIONS = new Set([
+  "create",
+  "update",
+  "remove",
+  "revert",
+  "combine",
+  "moveTagId",
+  "reauthorize",
+  "moveEntitiesToFolder",
+  "importFromGallery",
+  "publish",
+  "setLatest",
+  "undelete",
+  "createVersion",
+  "sync",
+  "resolveConflict",
+  "bulkUpdate",
+]);
+
+// Read-only tools that take no `action` parameter.
+const NO_ACTION_READ_ONLY = new Set([
+  "gtm_auth_status",
+  "gtm_guide",
+  "gtag_destination",
+  "gtag_destination_read",
+]);
+// Tools that don't act on a GTM resource keep a name without _read/_write.
+const UTILITY_TOOLS = new Set([
+  "gtm_auth_status",
+  "gtm_guide",
+  "gtm_remove_session",
+]);
+// Registered by the worker, not by core, but named in shared docs.
+const WORKER_ONLY_TOOLS = new Set(["gtm_remove_session"]);
+// importFromGallery pulls a template from a public GitHub repository named in
+// the arguments. Every other tool only works inside the user's GTM accounts.
+const OPEN_WORLD_TOOLS = new Set(["gtm_template_write"]);
+// MCP's destructiveHint: false promises that every action only adds
+// something. Each such action must be listed here as `tool:action`.
+const ADDITIVE_ACTIONS: string[] = [];
+
+// Migration state: shrinks to empty as tools are split or renamed.
+const NOT_YET_SPLIT = new Set([
+  "gtm_account",
+  "gtm_built_in_variable",
+  "gtm_client",
+  "gtm_container",
+  "gtm_environment",
+  "gtm_folder",
+  "gtm_gtag_config",
+  "gtm_tag",
+  "gtm_template",
+  "gtm_transformation",
+  "gtm_trigger",
+  "gtm_user_permission",
+  "gtm_variable",
+  "gtm_version",
+  "gtm_workspace",
+  "gtm_zone",
+]);
+const NOT_YET_RENAMED = new Set(["gtag_destination", "gtm_version_header"]);
+
+const SPLIT_TOOLS: Array<{
+  old: string;
+  read: string[];
+  write: string[];
+  args: Record<string, string>;
+}> = [];
+
+const RENAMED_TOOLS: Array<{
+  old: string;
+  renamed: string;
+  call: Record<string, unknown>;
+}> = [];
+
+// Files that tell a model or a person which tool to call.
+const SCANNED_FILES = [
+  ...readdirSync(join(REPO_ROOT, "packages/core/src/tools"))
+    .filter((file) => file.endsWith(".ts"))
+    .map((file) => `packages/core/src/tools/${file}`),
+  "apps/worker/src/constants/llmsTxt.ts",
+  "README.md",
+  "packages/core/README.md",
+  "packages/cli/README.md",
+  "skills/google-tag-manager/SKILL.md",
+  "scripts/smoke-cli.mjs",
+  "scripts/local-station/run.mjs",
+  "scripts/local-station/worker.ts",
+  "docs/gtm-production-rollout.md",
+];
+// `gtag_config` alone is a Google API resource path, not a tool name, so
+// gtag_ names are matched only as gtag_destination with an optional suffix.
+const TOOL_NAME = /\b(gtm_[a-z_]+|gtag_destination(?:_[a-z]+)?)\b/g;
+const TOOL_ACTION_PAIR =
+  /\\?`(gtm_[a-z_]+|gtag_destination(?:_[a-z]+)?)\\?`\s*(?:with action\s*)?\\?[`']([A-Za-z]+)\\?[`']/g;
+
+type Annotations = {
+  readOnlyHint?: boolean;
+  destructiveHint?: boolean;
+  idempotentHint?: boolean;
+  openWorldHint?: boolean;
+};
+
+const actionsOf = (tool: Tool): string[] => {
+  const properties = (
+    tool.inputSchema as {
+      properties?: Record<string, { enum?: unknown[] }>;
+    }
+  ).properties;
+  return (properties?.action?.enum ?? []).map(String);
+};
+
+const annotationsOf = (tool: Tool): Annotations =>
+  (tool.annotations ?? {}) as Annotations;
+
+const errorText = async (
+  harness: McpHarness,
+  name: string,
+  args: Record<string, unknown>,
+): Promise<string> => {
+  try {
+    const result = await harness.client.callTool({ name, arguments: args });
+    expect(result.isError, `${name} should fail`).toBe(true);
+    return JSON.stringify(result.content);
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+};
+
+// Stubs every outbound request, so no test in this file can reach Google.
+useGoogleApiStub();
+
+describe.each(["legacy", "modern"] as const)(
+  "tool metadata (%s era)",
+  (era) => {
+    let harness: McpHarness;
+    let tools: Tool[];
+    let byName: Map<string, Tool>;
+
+    beforeAll(async () => {
+      harness = await createHarness({ era });
+      ({ tools } = await harness.client.listTools());
+      byName = new Map(tools.map((tool) => [tool.name, tool]));
+    });
+
+    afterAll(async () => {
+      await harness.close();
+    });
+
+    const migrated = (tool: Tool): boolean => !NOT_YET_SPLIT.has(tool.name);
+
+    it("every action is classified", () => {
+      const offenders = tools.flatMap((tool) =>
+        actionsOf(tool)
+          .filter(
+            (action) => READ_ACTIONS.has(action) === WRITE_ACTIONS.has(action),
+          )
+          .map((action) => `${tool.name}:${action} is not classified`),
+      );
+      expect(offenders).toEqual([]);
+    });
+
+    it("no tool mixes read and write actions", () => {
+      const offenders = tools
+        .filter(migrated)
+        .filter((tool) => {
+          const actions = actionsOf(tool);
+          return (
+            actions.some((a) => READ_ACTIONS.has(a)) &&
+            actions.some((a) => WRITE_ACTIONS.has(a))
+          );
+        })
+        .map((tool) => `${tool.name} mixes reads and writes; split it`);
+      expect(offenders).toEqual([]);
+    });
+
+    it("readOnlyHint is true exactly when every action reads", () => {
+      const offenders = tools.filter(migrated).flatMap((tool) => {
+        const actions = actionsOf(tool);
+        const readsOnly =
+          actions.length === 0
+            ? NO_ACTION_READ_ONLY.has(tool.name)
+            : actions.every((action) => READ_ACTIONS.has(action));
+        return annotationsOf(tool).readOnlyHint === readsOnly
+          ? []
+          : [`${tool.name}: readOnlyHint should be ${readsOnly}`];
+      });
+      expect(offenders).toEqual([]);
+    });
+
+    it("every _read tool is read-only, non-destructive and idempotent", () => {
+      for (const tool of tools.filter((t) => t.name.endsWith("_read"))) {
+        const { readOnlyHint, destructiveHint, idempotentHint } =
+          annotationsOf(tool);
+        expect(
+          { readOnlyHint, destructiveHint, idempotentHint },
+          tool.name,
+        ).toEqual({
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+        });
+      }
+    });
+
+    it("every _write tool is not read-only", () => {
+      for (const tool of tools.filter((t) => t.name.endsWith("_write"))) {
+        expect(annotationsOf(tool).readOnlyHint, tool.name).toBe(false);
+      }
+    });
+
+    it("a write tool says destructiveHint: false only when every action is in ADDITIVE_ACTIONS", () => {
+      const offenders = tools
+        .filter(
+          (tool) =>
+            annotationsOf(tool).readOnlyHint !== true &&
+            annotationsOf(tool).destructiveHint === false,
+        )
+        .flatMap((tool) => {
+          const actions = actionsOf(tool);
+          if (actions.length === 0) {
+            return [`${tool.name} has no action enum to prove it only adds`];
+          }
+          return actions
+            .filter(
+              (action) => !ADDITIVE_ACTIONS.includes(`${tool.name}:${action}`),
+            )
+            .map(
+              (action) =>
+                `${tool.name} sets destructiveHint: false but exposes ${action}`,
+            );
+        });
+      expect(offenders).toEqual([]);
+    });
+
+    it("openWorldHint is true exactly for OPEN_WORLD_TOOLS", () => {
+      const offenders = tools
+        .filter(migrated)
+        .filter(
+          (tool) =>
+            (annotationsOf(tool).openWorldHint === true) !==
+            OPEN_WORLD_TOOLS.has(tool.name),
+        )
+        .map((tool) => `${tool.name}: openWorldHint is wrong`);
+      expect(offenders).toEqual([]);
+    });
+
+    it("every tool sets all four hints as booleans", () => {
+      const hints = [
+        "readOnlyHint",
+        "destructiveHint",
+        "idempotentHint",
+        "openWorldHint",
+      ] as const;
+      const offenders = tools.filter(migrated).flatMap((tool) =>
+        hints
+          .filter((hint) => typeof annotationsOf(tool)[hint] !== "boolean")
+          .map((hint) => `${tool.name}: ${hint} is not set`),
+      );
+      expect(offenders).toEqual([]);
+    });
+
+    it("every tool has a unique title of at most 60 characters", () => {
+      const titled = tools.filter(migrated);
+      const offenders = titled
+        .filter(
+          (tool) =>
+            typeof tool.title !== "string" ||
+            tool.title.trim().length === 0 ||
+            tool.title.length > 60,
+        )
+        .map((tool) => `${tool.name}: title is missing or too long`);
+      expect(offenders).toEqual([]);
+      const titles = titled.map((tool) => tool.title);
+      expect(new Set(titles).size).toBe(titles.length);
+    });
+
+    it("every tool name ends in _read or _write, except UTILITY_TOOLS", () => {
+      const offenders = tools
+        .filter(migrated)
+        .filter((tool) => !NOT_YET_RENAMED.has(tool.name))
+        .filter((tool) => !UTILITY_TOOLS.has(tool.name))
+        .filter((tool) => !/_(read|write)$/.test(tool.name))
+        .map((tool) => tool.name);
+      expect(offenders).toEqual([]);
+    });
+
+    it("no tool's text names an action it does not offer", () => {
+      const offenders = tools.filter(migrated).flatMap((tool) => {
+        const own = new Set(actionsOf(tool));
+        if (own.size === 0) return [];
+        const text = `${tool.description ?? ""} ${JSON.stringify(tool.inputSchema)}`;
+        return [...text.matchAll(/'([A-Za-z]+)'/g)]
+          .map((match) => match[1])
+          .filter(
+            (word) =>
+              (READ_ACTIONS.has(word) || WRITE_ACTIONS.has(word)) &&
+              !own.has(word),
+          )
+          .map((word) => `${tool.name} mentions '${word}'`);
+      });
+      expect([...new Set(offenders)]).toEqual([]);
+    });
+
+    it.each(SPLIT_TOOLS)(
+      "$old is split into _read and _write",
+      async ({ old, read, write, args }) => {
+        expect(byName.has(old), `${old} is still registered`).toBe(false);
+        const readTool = byName.get(`${old}_read`);
+        const writeTool = byName.get(`${old}_write`);
+        expect(readTool && actionsOf(readTool)).toEqual(read);
+        expect(writeTool && actionsOf(writeTool)).toEqual(write);
+
+        const getAccessToken = vi.fn(async () => "test-access-token");
+        const spy = await createHarness({ era, auth: { getAccessToken } });
+        try {
+          for (const action of write) {
+            const result = await spy.client.callTool({
+              name: `${old}_read`,
+              arguments: { action, ...args },
+            });
+            expect(result.isError, `${old}_read ${action}`).toBe(true);
+            expect(JSON.stringify(result.content)).toMatch(
+              /input validation error/i,
+            );
+          }
+          expect(getAccessToken).not.toHaveBeenCalled();
+
+          expect(
+            await errorText(spy, old, { action: read[0], ...args }),
+          ).toMatch(new RegExp(`Tool ${old} not found`));
+        } finally {
+          await spy.close();
+        }
+      },
+    );
+
+    it.each(RENAMED_TOOLS)(
+      "$old is renamed to $renamed",
+      async ({ old, renamed, call }) => {
+        expect(byName.has(old), `${old} is still registered`).toBe(false);
+        expect(byName.has(renamed), `${renamed} is missing`).toBe(true);
+
+        const result = await harness.client.callTool({
+          name: renamed,
+          arguments: call,
+        });
+        expect(result.isError ?? false, JSON.stringify(result.content)).toBe(
+          false,
+        );
+        expect(await errorText(harness, old, call)).toMatch(
+          new RegExp(`Tool ${old} not found`),
+        );
+      },
+    );
+
+    it("every tool name in docs and prompts is registered, and every named tool/action pair exists", () => {
+      const offenders: string[] = [];
+      for (const file of SCANNED_FILES) {
+        const text = readFileSync(join(REPO_ROOT, file), "utf-8");
+        for (const [, name] of text.matchAll(TOOL_NAME)) {
+          if (!byName.has(name) && !WORKER_ONLY_TOOLS.has(name)) {
+            offenders.push(`${file}: ${name} is not a registered tool`);
+          }
+        }
+        for (const [, name, action] of text.matchAll(TOOL_ACTION_PAIR)) {
+          const tool = byName.get(name);
+          if (tool && !actionsOf(tool).includes(action)) {
+            offenders.push(`${file}: ${name} has no '${action}' action`);
+          }
+        }
+      }
+      expect([...new Set(offenders)]).toEqual([]);
+    });
+  },
+);

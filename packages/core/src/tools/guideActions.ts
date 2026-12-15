@@ -1,6 +1,7 @@
 import { McpServer, CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { log } from "../utils/index.js";
+import { READ_ONLY_ANNOTATIONS } from "./toolMetadata.js";
 
 // Served as a tool rather than MCP prompts/resources: every client can call a
 // tool, while prompt/resource support is uneven across clients.
@@ -88,6 +89,8 @@ export const guideActions = (server: McpServer): void => {
   server.registerTool(
     "gtm_guide",
     {
+      title: "Read GTM best-practice guides",
+      annotations: READ_ONLY_ANNOTATIONS,
       description:
         "Returns Google Tag Manager best-practice guidance and step-by-step workflows as markdown. Read the relevant topic before planning changes: 'safeEditing' (workspace -> edit -> preview -> version -> publish, with this server's tools), 'naming' (naming conventions), 'audit' (container audit checklist), 'trackingPlan' (building a tracking plan and dataLayer spec), 'consentMode' (Consent Mode v2 setup), 'serverSide' (server-side tagging). Makes no API calls.",
       inputSchema: z.object({
