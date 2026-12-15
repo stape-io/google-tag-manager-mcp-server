@@ -59,7 +59,7 @@ it("registers the v2 tool set on a v1 McpServer, as /sse does", async () => {
   // serves them, or a client on `/sse` loses the read/write distinction.
   const metadata = (
     list: { name: string; title?: string; annotations?: unknown }[],
-  ) =>
+  ): Record<string, unknown> =>
     Object.fromEntries(
       list.map(({ name, title, annotations }) => [
         name,
