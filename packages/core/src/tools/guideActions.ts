@@ -9,10 +9,10 @@ export const GUIDES = {
   safeEditing: `# Safe editing workflow
 
 1. Never edit the live container directly. Work in a workspace: \`gtm_workspace_read\` 'list', then \`gtm_workspace_write\` 'create' a dedicated one (free containers allow 3 workspaces at a time, including the Default Workspace).
-2. Read before you write: 'get' the entity first. Every 'update' is a FULL REPLACE — any field you omit is deleted. Send back the complete object with your change applied, plus the \`fingerprint\` returned by 'get'. A stale fingerprint fails loudly; re-'get' and retry instead of forcing it.
+2. Read before you write: 'get' the entity with its \`_read\` tool first (e.g. \`gtm_tag_read\` 'get'). Every 'update' on its \`_write\` tool (e.g. \`gtm_tag_write\` 'update') is a FULL REPLACE — any field you omit is deleted. Send back the complete object with your change applied, plus the \`fingerprint\` returned by 'get'. A stale fingerprint fails loudly; re-'get' and retry instead of forcing it.
 3. For several related changes (e.g. a trigger plus the tag that uses it), prefer \`gtm_workspace_write\` 'bulkUpdate': one atomic call, new entities get temporary IDs "new_1", "new_2"... that other entities in the same request can reference.
 4. Check your work: \`gtm_workspace_read\` 'getStatus' lists changes and merge conflicts; 'quickPreview' compiles the workspace and reports compiler errors without publishing.
-5. If the container moved on since the workspace was created, run 'sync', then resolve any conflicts with 'resolveConflict'.
+5. If the container moved on since the workspace was created, run \`gtm_workspace_write\` 'sync', then resolve any conflicts with \`gtm_workspace_write\` 'resolveConflict'.
 6. Ship: \`gtm_workspace_write\` 'createVersion' (give it a name and notes describing the change), then \`gtm_version_write\` 'publish' with the new containerVersionId and its fingerprint. Publishing affects live traffic — confirm with the user first.
 7. Rolling back is publishing the previous version (\`gtm_version_header_read\` 'list' to find it), not editing entities back by hand.`,
 

@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Tool } from "@modelcontextprotocol/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { GUIDES } from "../tools/guideActions.js";
 import { useGoogleApiStub } from "./googleApiStub.js";
 import { createHarness, McpHarness } from "./mcpHarness.js";
 
@@ -495,6 +496,29 @@ describe.each(["legacy", "modern"] as const)(
         );
       },
     );
+
+    it("every guide line that quotes an action names a tool offering it", () => {
+      // A step like "run 'sync'" with no tool sends the model to whichever
+      // tool the previous step named, which after the split may be _read.
+      const offenders: string[] = [];
+      for (const [topic, guide] of Object.entries(GUIDES)) {
+        for (const line of String(guide).split("\n")) {
+          const named = [...line.matchAll(TOOL_NAME)]
+            .map(([, name]) => byName.get(name))
+            .filter((tool): tool is Tool => tool !== undefined);
+          for (const [, action] of line.matchAll(/'([A-Za-z]+)'/g)) {
+            if (!READ_ACTIONS.has(action) && !WRITE_ACTIONS.has(action))
+              continue;
+            if (!named.some((tool) => actionsOf(tool).includes(action))) {
+              offenders.push(
+                `${topic}: '${action}' with no tool offering it: ${line.slice(0, 80)}`,
+              );
+            }
+          }
+        }
+      }
+      expect(offenders).toEqual([]);
+    });
 
     it("every tool name in docs and prompts is registered, and every named tool/action pair exists", () => {
       const offenders: string[] = [];

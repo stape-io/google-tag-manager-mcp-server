@@ -111,6 +111,8 @@ Version 7 split every tool that mixed reads with changes, and renamed the two re
 | `gtag_destination` | `gtag_destination_read` | — |
 | `gtm_version_header` | `gtm_version_header_read`: list, latest | — |
 
+**Re-create your tool permission rules.** An allow or deny rule on an old tool name no longer matches anything, so a tool you had blocked can fall under a broader allow rule without a prompt. For example, to keep publishing behind a prompt, deny or ask for `gtm_version_write`; to approve every read at once, allow the `_read` tools.
+
 `gtm_auth_status`, `gtm_guide` and the hosted server's `gtm_remove_session` keep their names. Arguments are unchanged: send the same arguments to the tool that now holds the action.
 
 The tools themselves live in [`google-tag-manager-mcp-core`](https://www.npmjs.com/package/google-tag-manager-mcp-core), which you can reuse to build a server with your own authentication.
