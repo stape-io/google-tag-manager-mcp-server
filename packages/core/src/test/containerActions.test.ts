@@ -68,6 +68,16 @@ describe("gtm_container_read lookup", () => {
     expect(lookupRequest().params).toEqual({ tagId: "GTM-ABC123" });
   });
 
+  it("uppercases a GTM ID, because Google matches it case-sensitively", async () => {
+    const { isError, text } = await google.callTool("gtm_container_read", {
+      action: "lookup",
+      tagId: "gtm-abc123",
+    });
+
+    expect(isError, text).toBeFalsy();
+    expect(lookupRequest().params).toEqual({ tagId: "GTM-ABC123" });
+  });
+
   it.each([
     ["neither ID", {}],
     ["both IDs", { tagId: "GTM-ABC123", destinationId: "AW-123456789" }],

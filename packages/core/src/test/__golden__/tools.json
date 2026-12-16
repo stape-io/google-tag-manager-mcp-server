@@ -50,7 +50,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Reads GTM accounts (get, list). Never changes anything.",
+    "description": "Reads GTM accounts (get, list). Never changes anything. The 'list' action returns up to itemsPerPage items per page.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
@@ -66,6 +66,19 @@
             "list"
           ],
           "type": "string"
+        },
+        "itemsPerPage": {
+          "default": 50,
+          "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "number"
+        },
+        "page": {
+          "default": 1,
+          "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
+          "minimum": 1,
+          "type": "number"
         }
       },
       "required": [
@@ -525,7 +538,7 @@
           "type": "number"
         },
         "tagId": {
-          "description": "The container's GTM ID, exactly as GTM shows it (e.g., GTM-ABC123). For the 'lookup' action: pass either tagId or destinationId, not both.",
+          "description": "The container's GTM ID (e.g., GTM-ABC123). For the 'lookup' action: pass either tagId or destinationId, not both.",
           "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         }

@@ -9,6 +9,7 @@ import {
   getServerGtmRuntime,
   getGtmRequestSignal,
   log,
+  paginateArray,
 } from "../utils/index.js";
 import { READ_ONLY_ANNOTATIONS, writeAnnotations } from "./toolMetadata.js";
 import { withGtmIdPatterns } from "../schemas/GtmIdSchema.js";
@@ -18,6 +19,8 @@ const PayloadSchema = AccountSchema.omit({
   accountId: true,
 });
 
+const ITEMS_PER_PAGE = 50;
+
 const READ_ACTIONS = ["get", "list"] as const;
 const WRITE_ACTIONS = ["update"] as const;
 
@@ -26,6 +29,21 @@ const fields = withGtmIdPatterns({
   config: PayloadSchema.optional().describe(
     "Configuration for 'update' action. All fields correspond to the GTM Account resource. 'update' replaces the entire account — any field omitted here is deleted. Always read it with gtm_account_read first and send back the complete object with your modifications applied.",
   ),
+  page: z
+    .number()
+    .min(1)
+    .default(1)
+    .describe(
+      `Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.`,
+    ),
+  itemsPerPage: z
+    .number()
+    .min(1)
+    .max(ITEMS_PER_PAGE)
+    .default(ITEMS_PER_PAGE)
+    .describe(
+      `Number of items to return per page (1-${ITEMS_PER_PAGE}). Default: ${ITEMS_PER_PAGE}. Use lower values if experiencing response issues.`,
+    ),
 });
 
 type AccountArgs = {
@@ -38,7 +56,13 @@ export const accountActions = (
 ): void => {
   async function runAccountAction(
     tool: "gtm_account_read" | "gtm_account_write",
-    { action, accountId, config }: AccountArgs,
+    {
+      action,
+      accountId,
+      config,
+      page = 1,
+      itemsPerPage = ITEMS_PER_PAGE,
+    }: AccountArgs,
     extra: Parameters<typeof getGtmRequestSignal>[0],
   ): Promise<CallToolResult> {
     log(`Running tool: ${tool} with action ${action}`);
@@ -69,6 +93,7 @@ export const accountActions = (
         }
         case "list": {
           let all: Schema$Account[] = [];
+          const seenPageTokens = new Set<string>();
           let currentPageToken: string | undefined;
 
           do {
@@ -81,11 +106,19 @@ export const accountActions = (
             }
 
             currentPageToken = response.data.nextPageToken || undefined;
+            if (currentPageToken) {
+              if (seenPageTokens.has(currentPageToken)) {
+                throw new Error("Google returned a repeated pagination token.");
+              }
+              seenPageTokens.add(currentPageToken);
+            }
           } while (currentPageToken);
+
+          const paginatedResult = paginateArray(all, page, itemsPerPage);
 
           return {
             content: [
-              { type: "text", text: JSON.stringify({ account: all }, null, 2) },
+              { type: "text", text: JSON.stringify(paginatedResult, null, 2) },
             ],
           };
         }
@@ -123,7 +156,7 @@ export const accountActions = (
     "gtm_account_read",
     {
       title: "Read GTM accounts",
-      description: `Reads GTM accounts (get, list). Never changes anything.`,
+      description: `Reads GTM accounts (get, list). Never changes anything. The 'list' action returns up to itemsPerPage items per page.`,
       inputSchema: z.object({
         action: z
           .enum(READ_ACTIONS)
@@ -133,6 +166,8 @@ export const accountActions = (
         accountId: fields.accountId
           .optional()
           .describe("The unique ID of the GTM Account. Required for 'get'."),
+        page: fields.page,
+        itemsPerPage: fields.itemsPerPage,
       }),
       annotations: READ_ONLY_ANNOTATIONS,
     },

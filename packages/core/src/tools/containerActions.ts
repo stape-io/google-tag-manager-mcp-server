@@ -57,7 +57,7 @@ const fields = withGtmIdPatterns({
     .string()
     .optional()
     .describe(
-      "The container's GTM ID, exactly as GTM shows it (e.g., GTM-ABC123). For the 'lookup' action: pass either tagId or destinationId, not both.",
+      "The container's GTM ID (e.g., GTM-ABC123). For the 'lookup' action: pass either tagId or destinationId, not both.",
     ),
   destinationId: z
     .string()
@@ -293,8 +293,9 @@ export const containerActions = (
             );
           }
 
+          // Google matches GTM IDs case-sensitively, and they are all uppercase.
           const response = await tagmanager.accounts.containers.lookup(
-            tagId ? { tagId } : { destinationId },
+            tagId ? { tagId: tagId.toUpperCase() } : { destinationId },
           );
           return {
             content: [
