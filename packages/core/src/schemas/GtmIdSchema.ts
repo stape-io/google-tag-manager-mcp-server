@@ -25,18 +25,25 @@ function withPattern(schema: IdField): IdField {
 }
 
 /**
- * Adds GTM_ID_PATTERN to every string field whose name ends in "Id". Arrays
- * of IDs are left as they are: they go into the query string, which is
- * encoded.
+ * Adds GTM_ID_PATTERN to every field whose name ends in "Id". Such a field
+ * must be `z.string()` or `z.string().optional()`; an array of IDs is left as
+ * it is, because it goes into the query string, which is encoded. Any other
+ * shape throws, so an ID field can't pass through unchecked.
  */
 export function withGtmIdPatterns<T extends Record<string, z.ZodType>>(
   fields: T,
 ): T {
   const patched: Record<string, z.ZodType> = { ...fields };
   for (const [name, schema] of Object.entries(fields)) {
+    if (!name.endsWith("Id")) continue;
     const inner = schema instanceof z.ZodOptional ? schema.unwrap() : schema;
-    if (name.endsWith("Id") && inner instanceof z.ZodString)
+    if (inner instanceof z.ZodString) {
       patched[name] = withPattern(schema as IdField);
+    } else if (!(inner instanceof z.ZodArray)) {
+      throw new Error(
+        `withGtmIdPatterns: ${name} must be z.string(), z.string().optional() or an array of IDs`,
+      );
+    }
   }
   return patched as T;
 }

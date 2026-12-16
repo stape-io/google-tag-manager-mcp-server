@@ -119,6 +119,17 @@ describe("withGtmIdPatterns", () => {
     ).toBe(false);
   });
 
+  it.each([
+    ["nullable", z.string().nullable()],
+    ["nullish", z.string().nullish()],
+    ["default", z.string().default("1")],
+    ["number", z.number()],
+  ])("refuses a %s ID field it cannot patch", (_kind, schema) => {
+    expect(() => withGtmIdPatterns({ containerId: schema })).toThrow(
+      /containerId/,
+    );
+  });
+
   it("leaves ID arrays and other fields alone, and keeps descriptions", () => {
     const fields = withGtmIdPatterns({
       tagId: z.array(z.string()),
