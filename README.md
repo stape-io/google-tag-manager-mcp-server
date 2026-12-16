@@ -9,6 +9,7 @@ An interface to the Google Tag Manager API over MCP, in two flavours: a hosted s
   - [Table of Contents](#table-of-contents)
   - [Repository layout](#repository-layout)
   - [Installation](#installation)
+    - [Local CLI setup](#local-cli-setup)
     - [Claude Desktop](#claude-desktop)
     - [Claude Code](#claude-code)
     - [VS Code](#vs-code)
@@ -49,13 +50,30 @@ This server comes in two flavours: Hosted server and Local CLI. Both give you th
 
 | | Hosted server | Local CLI |
 | --- | --- | --- |
+| Runs on | Stape's server at `gtm-mcp.stape.io` | Your machine. Your MCP client starts it with `npx` |
 | Auth | Google OAuth in your browser, handled for you | You supply a service account key, refresh token, or access token |
-| Data | Passes through `gtm-mcp.stape.io` | Only ever leaves your machine |
-| Setup | None | Set one environment variable |
+| Acts in GTM as | The Google account you sign in with | The service account, or the Google account the token belongs to |
+| Data | Passes through `gtm-mcp.stape.io` on its way to Google | Goes straight from your machine to Google |
+| You need | A Google account with GTM access | Node.js 20.3 or newer, a Google Cloud project with the Tag Manager API enabled, and a service account or Google account with GTM access |
 
-If you're a contributor testing an unreleased change rather than just using the tools, skip everything below and see [Test your changes locally](#test-your-changes-locally) instead.
+Not sure which one to pick? Use the hosted server. Use the Local CLI if your data must not pass through a third-party server, or if you want a service account to make the changes.
+
+The Local CLI is the released npm package. To run unreleased code from this repository, or the hosted server's code on `localhost`, see [Test your changes locally](#test-your-changes-locally) instead.
 
 Pick your client below. The hosted server is a remote, HTTP-based MCP endpoint at `https://gtm-mcp.stape.io/mcp`. Clients that complete the Google OAuth flow themselves (Claude Desktop, Claude Code, VS Code, Copilot CLI, Cursor, ChatGPT) connect straight to that URL and sign you in with Google the first time they connect; the rest (Antigravity, stdio-only clients) reach it through [`mcp-remote`](https://github.com/geelen/mcp-remote#readme), a small bridge to remote HTTP MCP servers. Restart the client after changing its config.
+
+### Local CLI setup
+
+Skip this section if you use the hosted server.
+
+1. Install [Node.js](https://nodejs.org/) 20.3 or newer. You don't install the server itself, because `npx` downloads it when your client starts it.
+2. [Create a service account key](packages/cli/README.md#service-account-recommended) in Google Cloud, and add the service account's email as a user on each GTM account or container it should manage. If you can't use a service account, see the [other credential options](packages/cli/README.md#credentials).
+3. Add the **Local CLI** config for your client from the sections below. `GOOGLE_SERVICE_ACCOUNT_KEY` takes the contents of the key file, not its path:
+   - In a command, paste the contents unchanged between the single quotes.
+   - In a JSON config file, replace the whole value, quotes included, with the escaped string that [this command](packages/cli/README.md#2-add-the-server-to-your-mcp-client) prints.
+4. Restart the client and ask your assistant to run `gtm_auth_status`, then to list your GTM accounts.
+
+The config holds your credentials, so don't commit it.
 
 ### Claude Desktop
 
@@ -87,7 +105,7 @@ The connector also works on claude.ai.
 }
 ```
 
-**Local CLI** — no OAuth flow, no data through anyone else's server, you supply a service account key or a refresh token. Open Settings → Developer → Edit Config and add:
+**Local CLI** ([get a key first](#local-cli-setup)). Open Settings → Developer → Edit Config and add:
 
 ```json
 {
@@ -122,7 +140,7 @@ claude mcp add --transport http gtm-mcp-server https://gtm-mcp.stape.io/mcp
 
 Then run `/mcp` inside Claude Code (or `claude mcp login gtm-mcp-server` from the shell) and sign in with Google. `claude mcp list` shows whether it connected.
 
-**Local CLI**:
+**Local CLI** ([get a key first](#local-cli-setup)):
 
 ```bash
 claude mcp add gtm-mcp-server -e GOOGLE_SERVICE_ACCOUNT_KEY='{"type":"service_account", ... }' -- npx -y google-tag-manager-mcp-server
@@ -154,7 +172,7 @@ VS Code's MCP client supports HTTP servers and their OAuth flow natively, no `mc
 
 VS Code asks you to sign in with Google when the server first starts.
 
-**Local CLI**:
+**Local CLI** ([get a key first](#local-cli-setup)):
 
 ```json
 {
@@ -195,7 +213,7 @@ copilot mcp add --transport http gtm-mcp-server https://gtm-mcp.stape.io/mcp
 
 Sign in with Google when Copilot CLI prompts you.
 
-**Local CLI**:
+**Local CLI** ([get a key first](#local-cli-setup)):
 
 ```bash
 copilot mcp add --env GOOGLE_SERVICE_ACCOUNT_KEY='{"type":"service_account", ... }' gtm-mcp-server -- npx -y google-tag-manager-mcp-server
@@ -226,7 +244,7 @@ Cursor speaks HTTP directly, including the OAuth flow, no `mcp-remote` needed. A
 
 Then sign in with Google from the server's entry under **Customize** in Cursor's sidebar.
 
-**Local CLI**:
+**Local CLI** ([get a key first](#local-cli-setup)):
 
 ```json
 {
@@ -268,7 +286,7 @@ Antigravity's OAuth support for remote HTTP servers doesn't get a token to the s
 }
 ```
 
-**Local CLI**:
+**Local CLI** ([get a key first](#local-cli-setup)):
 
 ```json
 {
@@ -292,7 +310,7 @@ Or, from the Antigravity CLI, run one of these (`agy mcp add` replaces an entry 
 agy mcp add gtm-mcp-server -- npx -y mcp-remote https://gtm-mcp.stape.io/mcp
 ```
 
-**Local CLI**:
+**Local CLI** ([get a key first](#local-cli-setup)):
 
 ```bash
 agy mcp add --env GOOGLE_SERVICE_ACCOUNT_KEY='{"type":"service_account", ... }' gtm-mcp-server -- npx -y google-tag-manager-mcp-server
@@ -339,7 +357,7 @@ If your client supports remote HTTP MCP servers with OAuth, point it at `https:/
 }
 ```
 
-Or the local CLI directly, with your credentials:
+**Local CLI** ([get a key first](#local-cli-setup)):
 
 ```json
 {
@@ -358,6 +376,10 @@ Or the local CLI directly, with your credentials:
 </details>
 
 ### Troubleshooting
+
+**The Local CLI exits immediately**
+
+Read the server's log in your MCP client. `No Google credentials configured` means the client didn't pass any credentials to the server. `Service account key is not valid JSON` means `GOOGLE_SERVICE_ACCOUNT_KEY` holds a file path or a badly escaped key. See [Local CLI setup](#local-cli-setup), or the [CLI README](packages/cli/README.md#troubleshooting) for the other startup errors.
 
 **Authentication errors**
 
