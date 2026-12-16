@@ -82,6 +82,20 @@ describe("gtm_account_read list", () => {
     },
   );
 
+  it.each([{ page: 1.5 }, { itemsPerPage: 2.5 }])(
+    "refuses %o, which would skip accounts",
+    async (paging) => {
+      const { isError, text } = await google.callTool("gtm_account_read", {
+        action: "list",
+        ...paging,
+      });
+
+      expect(isError).toBe(true);
+      expect(text).toContain("Input validation error");
+      expect(google.calls).toHaveLength(0);
+    },
+  );
+
   it("stops with an error when Google repeats a page token", async () => {
     google.respond = (): Response => {
       // Keeps a missing guard from looping until the test times out.

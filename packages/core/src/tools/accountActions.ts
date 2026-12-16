@@ -31,6 +31,7 @@ const fields = withGtmIdPatterns({
   ),
   page: z
     .number()
+    .int()
     .min(1)
     .default(1)
     .describe(
@@ -38,6 +39,7 @@ const fields = withGtmIdPatterns({
     ),
   itemsPerPage: z
     .number()
+    .int()
     .min(1)
     .max(ITEMS_PER_PAGE)
     .default(ITEMS_PER_PAGE)

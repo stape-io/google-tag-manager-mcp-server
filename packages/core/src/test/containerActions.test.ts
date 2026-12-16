@@ -147,6 +147,7 @@ describe("gtm_container_read without schema-required accountId", () => {
     ["accountId", { action: "list", accountId: crafted }],
     ["containerId", { action: "get", accountId: "1", containerId: crafted }],
     ["tagId", { action: "lookup", tagId: crafted }],
+    ["destinationId", { action: "lookup", destinationId: crafted }],
   ])("rejects a crafted %s", async (field, args) => {
     const { isError, text } = await google.callTool("gtm_container_read", args);
 

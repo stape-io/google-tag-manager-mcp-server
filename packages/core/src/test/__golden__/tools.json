@@ -72,13 +72,14 @@
           "description": "Number of items to return per page (1-50). Default: 50. Use lower values if experiencing response issues.",
           "maximum": 50,
           "minimum": 1,
-          "type": "number"
+          "type": "integer"
         },
         "page": {
           "default": 1,
           "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
+          "maximum": 9007199254740991,
           "minimum": 1,
-          "type": "number"
+          "type": "integer"
         }
       },
       "required": [
