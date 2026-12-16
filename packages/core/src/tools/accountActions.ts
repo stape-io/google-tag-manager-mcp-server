@@ -1,4 +1,5 @@
 import { CallToolResult, McpServer } from "@modelcontextprotocol/server";
+import { tagmanager_v2 } from "@googleapis/tagmanager";
 import { z } from "zod";
 import { GtmToolContext } from "../types/index.js";
 import { AccountSchema } from "../schemas/AccountSchema.js";
@@ -11,6 +12,7 @@ import {
 } from "../utils/index.js";
 import { READ_ONLY_ANNOTATIONS, writeAnnotations } from "./toolMetadata.js";
 import { withGtmIdPatterns } from "../schemas/GtmIdSchema.js";
+import Schema$Account = tagmanager_v2.Schema$Account;
 
 const PayloadSchema = AccountSchema.omit({
   accountId: true,
@@ -66,10 +68,24 @@ export const accountActions = (
           };
         }
         case "list": {
-          const response = await tagmanager.accounts.list({});
+          let all: Schema$Account[] = [];
+          let currentPageToken: string | undefined;
+
+          do {
+            const response = await tagmanager.accounts.list({
+              pageToken: currentPageToken,
+            });
+
+            if (response.data.account) {
+              all = all.concat(response.data.account);
+            }
+
+            currentPageToken = response.data.nextPageToken || undefined;
+          } while (currentPageToken);
+
           return {
             content: [
-              { type: "text", text: JSON.stringify(response.data, null, 2) },
+              { type: "text", text: JSON.stringify({ account: all }, null, 2) },
             ],
           };
         }
