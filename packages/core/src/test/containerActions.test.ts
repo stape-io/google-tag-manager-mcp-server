@@ -83,6 +83,20 @@ describe("gtm_container_read lookup", () => {
     expect(google.calls).toHaveLength(0);
   });
 
+  it.each(["GTM-ABC123", "gtm-abc123"])(
+    "points %s to tagId when it is sent as destinationId",
+    async (destinationId) => {
+      const { isError, text } = await google.callTool("gtm_container_read", {
+        action: "lookup",
+        destinationId,
+      });
+
+      expect(isError).toBe(true);
+      expect(text).toContain(`${destinationId} is a GTM ID; pass it as tagId`);
+      expect(google.calls).toHaveLength(0);
+    },
+  );
+
   it("returns Google's error for an unknown GTM ID", async () => {
     google.respond = (): Response =>
       json(

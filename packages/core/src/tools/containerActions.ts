@@ -286,6 +286,13 @@ export const containerActions = (
             );
           }
 
+          // Google answers this with a 404 that reads like missing access.
+          if (destinationId && /^GTM-/i.test(destinationId)) {
+            throw new Error(
+              `${destinationId} is a GTM ID; pass it as tagId, not destinationId`,
+            );
+          }
+
           const response = await tagmanager.accounts.containers.lookup(
             tagId ? { tagId } : { destinationId },
           );

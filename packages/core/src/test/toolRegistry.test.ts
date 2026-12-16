@@ -93,7 +93,7 @@ describe.each(["legacy", "modern"] as const)(
 
     it("rejects tools/call with missing required arguments before any handler logic runs", async () => {
       // No accountId: SDK input validation must reject this before the
-      // gtm_workspace_read handler runs. The handler's own "accountId is
+      // gtm_workspace_read handler runs. The handler's own "workspaceId is
       // required" check also yields isError, so isError alone can't tell the
       // two apart: a spy auth provider proves
       // the handler never ran (it calls getAccessToken first), and the message proves
