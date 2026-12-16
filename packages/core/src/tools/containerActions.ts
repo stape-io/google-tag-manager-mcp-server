@@ -51,13 +51,19 @@ const fields = withGtmIdPatterns({
     .string()
     .optional()
     .describe(
-      "The unique ID of the GTM Container. Required for 'get', 'update', 'remove', 'combine', 'lookup', 'moveTagId', and 'snippet' actions.",
+      "The unique ID of the GTM Container. Required for 'get', 'update', 'remove', 'combine', 'moveTagId', and 'snippet' actions.",
+    ),
+  tagId: z
+    .string()
+    .optional()
+    .describe(
+      "The container's GTM ID, exactly as GTM shows it (e.g., GTM-ABC123). For the 'lookup' action: pass either tagId or destinationId, not both.",
     ),
   destinationId: z
     .string()
     .optional()
     .describe(
-      "The destination ID linked to a GTM Container (e.g., AW-123456789). Required for the 'lookup' action.",
+      "The destination ID linked to a GTM Container (e.g., AW-123456789). For the 'lookup' action: pass either destinationId or tagId, not both. A GTM-… ID goes in tagId.",
     ),
   createOrUpdateConfig: ContainerPayloadSchema.optional().describe(
     "Configuration for 'create' and 'update' actions. All fields correspond to the GTM Container resource. 'update' replaces the entire container — any field omitted here is deleted. Always read it with gtm_container_read first and send back the complete object with your modifications applied.",
@@ -105,6 +111,7 @@ export const containerActions = (
       action,
       accountId,
       containerId,
+      tagId,
       destinationId,
       createOrUpdateConfig,
       fingerprint,
@@ -273,13 +280,15 @@ export const containerActions = (
           };
         }
         case "lookup": {
-          if (!destinationId) {
-            throw new Error(`destinationId is required for ${action} action`);
+          if (Boolean(tagId) === Boolean(destinationId)) {
+            throw new Error(
+              "lookup needs exactly one of tagId (a GTM ID, e.g. GTM-ABC123) or destinationId (e.g. AW-123456789)",
+            );
           }
 
-          const response = await tagmanager.accounts.containers.lookup({
-            destinationId,
-          });
+          const response = await tagmanager.accounts.containers.lookup(
+            tagId ? { tagId } : { destinationId },
+          );
           return {
             content: [
               { type: "text", text: JSON.stringify(response.data, null, 2) },
@@ -352,17 +361,22 @@ export const containerActions = (
     "gtm_container_read",
     {
       title: "Read GTM containers",
-      description: `Reads GTM containers (get, list, lookup, snippet). Never changes anything. The 'list' action returns up to itemsPerPage items per page.`,
+      description: `Reads GTM containers (get, list, lookup, snippet). Never changes anything. To find a container from its GTM ID (GTM-ABC123), use 'lookup' with tagId: it returns the numeric accountId and containerId that the other tools need. The 'list' action returns up to itemsPerPage items per page.`,
       inputSchema: z.object({
         action: z
           .enum(READ_ACTIONS)
           .describe(
             "The GTM container read to perform. Must be one of: 'get', 'list', 'lookup', 'snippet'.",
           ),
-        accountId: fields.accountId,
+        accountId: fields.accountId
+          .optional()
+          .describe(
+            "The unique ID of the GTM Account containing the container. Required for 'get', 'list', and 'snippet' actions.",
+          ),
         containerId: fields.containerId.describe(
           "The unique ID of the GTM Container. Required for 'get' and 'snippet' actions.",
         ),
+        tagId: fields.tagId,
         destinationId: fields.destinationId,
         page: fields.page,
         itemsPerPage: fields.itemsPerPage,

@@ -482,12 +482,12 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Reads GTM containers (get, list, lookup, snippet). Never changes anything. The 'list' action returns up to itemsPerPage items per page.",
+    "description": "Reads GTM containers (get, list, lookup, snippet). Never changes anything. To find a container from its GTM ID (GTM-ABC123), use 'lookup' with tagId: it returns the numeric accountId and containerId that the other tools need. The 'list' action returns up to itemsPerPage items per page.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
         "accountId": {
-          "description": "The unique ID of the GTM Account containing the container.",
+          "description": "The unique ID of the GTM Account containing the container. Required for 'get', 'list', and 'snippet' actions.",
           "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
@@ -507,7 +507,7 @@
           "type": "string"
         },
         "destinationId": {
-          "description": "The destination ID linked to a GTM Container (e.g., AW-123456789). Required for the 'lookup' action.",
+          "description": "The destination ID linked to a GTM Container (e.g., AW-123456789). For the 'lookup' action: pass either destinationId or tagId, not both. A GTM-… ID goes in tagId.",
           "pattern": "^[A-Za-z0-9_-]*$",
           "type": "string"
         },
@@ -523,11 +523,15 @@
           "description": "Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.",
           "minimum": 1,
           "type": "number"
+        },
+        "tagId": {
+          "description": "The container's GTM ID, exactly as GTM shows it (e.g., GTM-ABC123). For the 'lookup' action: pass either tagId or destinationId, not both.",
+          "pattern": "^[A-Za-z0-9_-]*$",
+          "type": "string"
         }
       },
       "required": [
-        "action",
-        "accountId"
+        "action"
       ],
       "type": "object"
     },
