@@ -1,14 +1,36 @@
 # google-tag-manager-mcp-server
 
-A local MCP server for the Google Tag Manager API. It runs on your machine and authenticates with credentials you provide, so no data passes through anyone else's server.
+A local MCP server for the Google Tag Manager API. Your MCP client starts it on your machine, and it calls Google directly with credentials you provide. No data passes through Stape's server.
 
-If you would rather not manage credentials, use the hosted server instead — it handles Google OAuth for you, see the [repository README](../../README.md).
+If you would rather not manage credentials, use the hosted server instead. It handles Google OAuth for you, see the [repository README](../../README.md#installation).
 
-Testing an unreleased fix or contributing to this repo? Don't use `npx` here — see [Test your changes locally](../../README.md#test-your-changes-locally) in the repository README instead, it builds from source so your changes are actually included.
+This page covers the released npm package. To test an unreleased fix or contribute to this repo, don't use `npx`. See [Test your changes locally](../../README.md#test-your-changes-locally) in the repository README, which builds from source so your changes are included.
 
 ## Usage
 
-Add it to your MCP client. Nothing to install first — `npx` fetches it on demand:
+You need [Node.js](https://nodejs.org/) 20.3 or newer and an MCP client that can start local (stdio) servers. You don't install the server itself, because `npx` downloads it when your client starts it.
+
+### 1. Get a Google credential
+
+Create a [service account key](#service-account-recommended), or pick one of the other [credentials](#credentials).
+
+### 2. Add the server to your MCP client
+
+`GOOGLE_SERVICE_ACCOUNT_KEY` takes the **contents** of the key file, not its path.
+
+**Claude Code** (macOS, Linux):
+
+```bash
+claude mcp add gtm-mcp-server -e GOOGLE_SERVICE_ACCOUNT_KEY="$(cat /path/to/key.json)" -- npx -y google-tag-manager-mcp-server
+```
+
+**Clients with a JSON config file** (Claude Desktop, Cursor and others). The key has to be one escaped string. This command prints it, quotes included. Use the absolute path to your key:
+
+```bash
+node -p "JSON.stringify(JSON.stringify(require('/path/to/key.json')))"
+```
+
+Paste the output as the value of `GOOGLE_SERVICE_ACCOUNT_KEY`:
 
 ```json
 {
@@ -24,21 +46,50 @@ Add it to your MCP client. Nothing to install first — `npx` fetches it on dema
 }
 ```
 
+The [repository README](../../README.md#installation) says where each client keeps this file. VS Code uses a different format, also shown there.
+
+The config now holds your credentials, so don't commit it.
+
+### 3. Check that it works
+
+Restart the client, then ask your assistant to:
+
+1. Run `gtm_auth_status`. It should report `"authenticated": true`.
+2. List your GTM accounts. If an account is missing, the credential has no access to it in GTM.
+
+If the server doesn't start, see [Troubleshooting](#troubleshooting).
+
 ## Credentials
 
-Set one of these in the server's environment.
+Set one of these in the server's environment. If you set more than one, the server uses the first it finds, in the order below.
 
 ### Service account (recommended)
 
-1. In the [Google Cloud Console](https://console.cloud.google.com/), create a service account and enable the **Tag Manager API** for its project.
-2. Create a JSON key for it.
-3. In GTM, add the service account's email (`...@....iam.gserviceaccount.com`) as a user on each account or container it should manage.
+The server acts as its own Google identity, and it can only reach the accounts and containers you add it to.
 
-See it plugged into an MCP client config in [Usage](#usage) above. The key can also be split into `GOOGLE_CLIENT_EMAIL` + `GOOGLE_PRIVATE_KEY`. For Google Workspace domain-wide delegation, add `GOOGLE_IMPERSONATED_USER`.
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create or select a project and enable the **Tag Manager API**.
+2. Go to **IAM & Admin → Service Accounts** and create a service account. It needs no Google Cloud roles, because its access comes from GTM.
+3. Open the service account and go to **Keys → Add key → Create new key → JSON**. The key file downloads once and can't be downloaded again.
+4. In GTM, go to **Admin → User Management** for the account or container, and add the service account's email (`...@....iam.gserviceaccount.com`). Give it the **Publish** container permission if it should publish versions, or a lower one if it shouldn't.
+
+If Google Cloud refuses to create the key, your organization probably enforces the `iam.disableServiceAccountKeyCreation` policy, which is on by default for organizations created on or after May 3, 2024. Ask an administrator for an exception, or use a refresh token.
+
+Instead of `GOOGLE_SERVICE_ACCOUNT_KEY`, you can set `GOOGLE_CLIENT_EMAIL` and `GOOGLE_PRIVATE_KEY` to the `client_email` and `private_key` values from the key file. For Google Workspace domain-wide delegation, add `GOOGLE_IMPERSONATED_USER`.
 
 ### OAuth refresh token
 
-Acts as one specific Google account — useful when GTM access cannot be shared with a service account.
+The server acts as one specific Google account. Use it when you can't give a service account access to GTM.
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create or select a project, enable the **Tag Manager API** and configure the OAuth consent screen. While an External app is in **Testing**, add your Google account as a test user.
+2. Create an OAuth client ID of type **Web application**, with `https://developers.google.com/oauthplayground` as an authorized redirect URI. Copy its client ID and secret.
+3. Open the [OAuth Playground](https://developers.google.com/oauthplayground/). In the settings (gear icon), select **Use your own OAuth credentials** and enter the client ID and secret. Without this, Google revokes the refresh token after 24 hours.
+4. Enter the Tag Manager scopes you need, select **Authorize APIs**, and sign in with the Google account that has GTM access. These are all the scopes the tools use:
+
+   ```
+   https://www.googleapis.com/auth/tagmanager.manage.accounts https://www.googleapis.com/auth/tagmanager.edit.containers https://www.googleapis.com/auth/tagmanager.delete.containers https://www.googleapis.com/auth/tagmanager.edit.containerversions https://www.googleapis.com/auth/tagmanager.manage.users https://www.googleapis.com/auth/tagmanager.publish https://www.googleapis.com/auth/tagmanager.readonly
+   ```
+
+5. Select **Exchange authorization code for tokens** and copy the refresh token.
 
 ```json
 {
@@ -56,6 +107,8 @@ Acts as one specific Google account — useful when GTM access cannot be shared 
 }
 ```
 
+The refresh token expires after 7 days while an External app is in **Testing**. Publish the app to avoid that.
+
 ### Access token
 
 ```json
@@ -72,9 +125,11 @@ Acts as one specific Google account — useful when GTM access cannot be shared 
 }
 ```
 
-Expires within the hour and is not refreshed — debugging only.
+It expires within the hour and the server can't refresh it, so use it only for debugging.
 
-Optionally, `GTM_SCOPES` overrides the requested scopes (space or comma separated). The default set covers everything the tools do, from reading containers to publishing versions.
+### Scopes
+
+With a service account, `GTM_SCOPES` overrides the requested scopes (space or comma separated). The default set covers everything the tools do, from reading containers to publishing versions. `GTM_SCOPES` has no effect on a refresh token or an access token, whose scopes were fixed when you authorized them.
 
 ## List caching
 
@@ -90,7 +145,17 @@ The tools themselves live in [`google-tag-manager-mcp-core`](https://www.npmjs.c
 
 ## Troubleshooting
 
-The server logs to stderr — your MCP client shows it in its server logs. If it exits immediately, the message says which environment variable is missing. If tools fail with 401/403 errors, run `gtm_auth_status`: it reports whether the token is accepted, when it expires and which scopes are missing.
+The server logs to stderr, which your MCP client shows in its server logs. On a successful start it prints the credential type it uses, for example `ready on stdio (auth: service_account)`.
+
+If it exits immediately, the log says why:
+
+| Message | Cause |
+| --- | --- |
+| `No Google credentials configured` | The client didn't pass any of the [credentials](#credentials) to the server. |
+| `Service account key is not valid JSON` | `GOOGLE_SERVICE_ACCOUNT_KEY` holds a file path or a badly escaped key. See [step 2](#2-add-the-server-to-your-mcp-client). |
+| `GOOGLE_REFRESH_TOKEN also requires ...` | `GOOGLE_CLIENT_ID` or `GOOGLE_CLIENT_SECRET` is missing. |
+
+If tools fail with 401/403 errors, run `gtm_auth_status`. It reports whether Google accepts the token, when it expires and which scopes are missing. If the token is fine, check the credential's permissions in GTM.
 
 Some clients cap the combined server name + tool name at 60 characters; keep the server name short (`gtm-mcp-server`) so no tools get filtered out.
 
