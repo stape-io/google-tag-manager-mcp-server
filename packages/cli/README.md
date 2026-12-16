@@ -12,25 +12,25 @@ You need [Node.js](https://nodejs.org/) 20.3 or newer and an MCP client that can
 
 ### 1. Get a Google credential
 
-Create a [service account key](#service-account-recommended), or pick one of the other [credentials](#credentials).
+Create a [service account key](#service-account-recommended) and give the service account access in GTM, or pick one of the other [credentials](#credentials).
 
 ### 2. Add the server to your MCP client
 
 `GOOGLE_SERVICE_ACCOUNT_KEY` takes the **contents** of the key file, not its path.
 
-**Claude Code** (macOS, Linux):
+**Clients with an `mcp add` command** (Claude Code, Copilot CLI, Antigravity CLI). Paste the contents unchanged between the single quotes. For Claude Code:
 
 ```bash
-claude mcp add gtm-mcp-server -e GOOGLE_SERVICE_ACCOUNT_KEY="$(cat /path/to/key.json)" -- npx -y google-tag-manager-mcp-server
+claude mcp add gtm-mcp-server -e GOOGLE_SERVICE_ACCOUNT_KEY='{"type":"service_account", ... }' -- npx -y google-tag-manager-mcp-server
 ```
 
-**Clients with a JSON config file** (Claude Desktop, Cursor and others). The key has to be one escaped string. This command prints it, quotes included. Use the absolute path to your key:
+**Clients with a JSON config file** (Claude Desktop, VS Code, Cursor, Antigravity and others). The key has to be one escaped string. This command prints it, quotes included. Use the absolute path to your key:
 
 ```bash
 node -p "JSON.stringify(JSON.stringify(require('/path/to/key.json')))"
 ```
 
-Paste the output as the value of `GOOGLE_SERVICE_ACCOUNT_KEY`:
+Replace the whole value of `GOOGLE_SERVICE_ACCOUNT_KEY`, quotes included, with the output:
 
 ```json
 {
@@ -46,9 +46,9 @@ Paste the output as the value of `GOOGLE_SERVICE_ACCOUNT_KEY`:
 }
 ```
 
-The [repository README](../../README.md#installation) says where each client keeps this file. VS Code uses a different format, also shown there.
+The [repository README](../../README.md#installation) has the exact command or config file for each client. VS Code uses a slightly different format, also shown there.
 
-The config now holds your credentials, so don't commit it.
+The config holds your credentials, so don't commit it.
 
 ### 3. Check that it works
 
@@ -74,7 +74,7 @@ The server acts as its own Google identity, and it can only reach the accounts a
 
 If Google Cloud refuses to create the key, your organization probably enforces the `iam.disableServiceAccountKeyCreation` policy, which is on by default for organizations created on or after May 3, 2024. Ask an administrator for an exception, or use a refresh token.
 
-Instead of `GOOGLE_SERVICE_ACCOUNT_KEY`, you can set `GOOGLE_CLIENT_EMAIL` and `GOOGLE_PRIVATE_KEY` to the `client_email` and `private_key` values from the key file. For Google Workspace domain-wide delegation, add `GOOGLE_IMPERSONATED_USER`.
+Instead of `GOOGLE_SERVICE_ACCOUNT_KEY`, you can set `GOOGLE_CLIENT_EMAIL` and `GOOGLE_PRIVATE_KEY` to the `client_email` and `private_key` values from the key file. For Google Workspace domain-wide delegation, set `GOOGLE_IMPERSONATED_USER` to the email of the user to act as.
 
 ### OAuth refresh token
 
