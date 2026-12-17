@@ -34,7 +34,6 @@ export const removeMCPServerData = (
     TAG_MANAGER_REMOVE_MCP_SERVER_DATA,
     {
       title: "Sign out of the GTM MCP server",
-      // Signing out twice leaves the same state as once.
       annotations: writeAnnotations({ idempotent: true }),
       description:
         "Sign this MCP client out of the GTM MCP server. Signs out every place this client is used (for a Claude connector, all Claude apps on the account; for mcp-remote, every process on this machine using this server). Other MCP clients of the same Google account stay signed in. Only call this when the user explicitly asks to sign out or to reset this connection.",

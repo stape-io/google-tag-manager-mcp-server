@@ -190,6 +190,8 @@ cancellations remain distinct from timeouts. The local scheduler rejects a new r
 
 - `tools` — the default tool registrations, and each action module individually.
 - `READ_ONLY_ANNOTATIONS` and `writeAnnotations({ idempotent, openWorld })` — the MCP annotations the built-in tools declare, for custom tools that should match them.
+- `GTM_ID_PATTERN` and `withGtmIdPatterns(fields)` — the pattern the built-in tools check their ID arguments against, for custom tools that put GTM IDs in a request path. `withGtmIdPatterns` adds it to every string field whose name ends in `Id`. It leaves arrays of IDs as they are and throws on an `Id` field of any other type.
+- `REMOVED_TOOLS` — each tool name removed in the split into `_read` and `_write` tools, with the names that replaced it.
 - All request schemas (`TagSchema`, `TriggerSchema`, `VariableSchema`, …).
 - `GTM_API_SCOPES` / `GTM_OAUTH_SCOPES`, `GOOGLE_AUTHORIZE_URL`, `GOOGLE_TOKEN_URL`.
 - `getTagManagerClient(auth)`, `createErrorResponse`, pagination helpers.

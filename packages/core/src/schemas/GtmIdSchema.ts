@@ -13,8 +13,8 @@ export const GTM_ID_PATTERN = /^[A-Za-z0-9_-]*$/;
 type IdField = z.ZodString | z.ZodOptional<z.ZodString>;
 
 function withPattern(schema: IdField): IdField {
-  // zod keeps a description per instance, so it is set again on the copy.
   if (schema instanceof z.ZodOptional) {
+    // `.optional()` builds a new schema without the description.
     return schema
       .unwrap()
       .regex(GTM_ID_PATTERN)
