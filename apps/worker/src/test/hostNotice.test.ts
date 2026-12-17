@@ -414,7 +414,6 @@ describe("before the cutover", () => {
     expect(JSON.stringify(result)).not.toContain("Notice from Stape");
   });
 
-  // Documented gap: the SDK rejects these before the wrapper runs.
   it("names the replacements of a removed tool on the .ai deployment", async () => {
     const env = oldDeployment();
     const { access_token } = await signIn(env);
@@ -443,6 +442,7 @@ describe("before the cutover", () => {
     expect(result?.content ?? []).toEqual([]);
   });
 
+  // Documented gap: the SDK rejects these before the wrapper runs.
   it("sends invalid-argument errors without the notice", async () => {
     const env = oldDeployment();
     const { access_token } = await signIn(env);
