@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 import { Tool } from "@modelcontextprotocol/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { GUIDES } from "../tools/guideActions.js";
+import { tools as toolModules } from "../tools/index.js";
 import { REMOVED_TOOLS } from "../tools/toolMetadata.js";
+import { GtmToolRegistration } from "../types/index.js";
 import { useGoogleApiStub } from "./googleApiStub.js";
 import { createHarness, McpHarness } from "./mcpHarness.js";
 
@@ -287,6 +289,28 @@ const errorText = async (
 // Stubs every outbound request, so no test in this file can reach Google.
 const api = useGoogleApiStub();
 
+// In the modern era every call builds a server with all the schemas it serves.
+// Tests that make many calls to one tool serve only that tool's module;
+// otherwise they time out on CI.
+const moduleOf = new Map<string, GtmToolRegistration>();
+beforeAll(async () => {
+  for (const module of toolModules) {
+    const single = await createHarness({ tools: [module] });
+    const { tools } = await single.client.listTools();
+    for (const { name } of tools) moduleOf.set(name, module);
+    await single.close();
+  }
+});
+const modulesOf = (...names: string[]): GtmToolRegistration[] => [
+  ...new Set(
+    names.map((name) => {
+      const module = moduleOf.get(name);
+      if (!module) throw new Error(`No module registers ${name}`);
+      return module;
+    }),
+  ),
+];
+
 describe.each(["legacy", "modern"] as const)(
   "tool metadata (%s era)",
   (era) => {
@@ -481,10 +505,11 @@ describe.each(["legacy", "modern"] as const)(
         const ids = Object.keys(properties).filter(
           (name) => name.endsWith("Id") && properties[name].type === "string",
         );
-        // In the modern era each call builds a server with every tool schema,
-        // so checking every ID there times out on CI. Both eras serve the same
-        // schemas: the legacy run checks every ID, the modern run one per tool.
-        for (const name of era === "modern" ? ids.slice(-1) : ids) {
+        const single = await createHarness({
+          era,
+          tools: modulesOf(tool.name),
+        });
+        for (const name of ids) {
           // The guard runs before any handler, whatever the action; the two
           // POST reads are listed because they are the reachable ones.
           const actions = (properties.action?.enum ?? [undefined]).filter(
@@ -497,7 +522,7 @@ describe.each(["legacy", "modern"] as const)(
               [name]: crafted,
               ...(action ? { action } : {}),
             };
-            const result = await harness.client.callTool({
+            const result = await single.client.callTool({
               name: tool.name,
               arguments: args,
             });
@@ -505,6 +530,7 @@ describe.each(["legacy", "modern"] as const)(
               offenders.push(`${tool.name} ${String(action)} accepted ${name}`);
           }
         }
+        await single.close();
       }
       expect(offenders).toEqual([]);
       expect(api.calls.map(({ url }) => url)).toEqual([]);
@@ -536,7 +562,11 @@ describe.each(["legacy", "modern"] as const)(
         expect(writeTool && actionsOf(writeTool)).toEqual(write);
 
         const getAccessToken = vi.fn(async () => "test-access-token");
-        const spy = await createHarness({ era, auth: { getAccessToken } });
+        const spy = await createHarness({
+          era,
+          auth: { getAccessToken },
+          tools: modulesOf(`${old}_read`, `${old}_write`),
+        });
         try {
           for (const [tool, actions] of [
             [`${old}_read`, write],
@@ -556,12 +586,13 @@ describe.each(["legacy", "modern"] as const)(
           expect(getAccessToken).not.toHaveBeenCalled();
 
           expect(
-            await errorText(spy, old, { action: read[0], ...args }),
+            await errorText(harness, old, { action: read[0], ...args }),
           ).toMatch(new RegExp(`Tool ${old} not found`));
         } finally {
           await spy.close();
         }
       },
+      30_000,
     );
 
     it.each(RENAMED_TOOLS)(
