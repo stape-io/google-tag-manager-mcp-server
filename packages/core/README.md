@@ -82,7 +82,7 @@ not only the CLI. To opt out, pass
 Full-snapshot results and paginated entities are defensive copies; callers cannot
 mutate retained cache data through these APIs. Node.js 20.3 or newer is required.
 
-`gtm_tag`, `gtm_trigger`, and `gtm_variable` reuse a complete list snapshot across numeric pages. `page`, `itemsPerPage`, and exact pagination totals retain their existing meaning. `fresh: true` bypasses stored snapshots and in-flight scans; resource `get` calls always reach Google.
+`gtm_tag_read`, `gtm_trigger_read`, and `gtm_variable_read` reuse a complete list snapshot across numeric pages. `page`, `itemsPerPage`, and exact pagination totals retain their existing meaning. `fresh: true` bypasses stored snapshots and in-flight scans; resource `get` calls always reach Google.
 
 The default snapshot lifetime and retention limits are exported from [`listSnapshotCache.ts`](src/utils/listSnapshotCache.ts). Reads do not extend expiration. Concurrent reads of the same list share one upstream scan while it completes a page at least every 30 seconds. Each completed page refreshes this inactivity window. After 30 seconds without a completed page, later readers start a replacement scan while existing readers can continue waiting for the original. This admission window does not impose an operation timeout. Automatic replacements share the first complete result from their active scan family, cache it, and stop redundant pagination. An already-started Google request may still execute. `fresh: true` and mutation/clear invalidation create separate families: earlier scans cannot satisfy those reads or overwrite their snapshots. A failed or cancelled scan does not fail another live family member. Failed and incomplete scans are not cached.
 
@@ -132,7 +132,7 @@ For the connected MCP TypeScript SDK client, the default request timeout is
 ```ts
 const result = await client.callTool(
   {
-    name: "gtm_tag",
+    name: "gtm_tag_read",
     arguments: {
       action: "list",
       accountId: "1",
@@ -189,6 +189,9 @@ cancellations remain distinct from timeouts. The local scheduler rejects a new r
 ## Also exported
 
 - `tools` — the default tool registrations, and each action module individually.
+- `READ_ONLY_ANNOTATIONS` and `writeAnnotations({ idempotent, openWorld })` — the MCP annotations the built-in tools declare, for custom tools that should match them.
+- `GTM_ID_PATTERN` and `withGtmIdPatterns(fields)` — the pattern the built-in tools check their ID arguments against, for custom tools that put GTM IDs in a request path. `withGtmIdPatterns` adds it to every string field whose name ends in `Id`. It leaves arrays of IDs as they are and throws on an `Id` field of any other type.
+- `REMOVED_TOOLS` — each tool name removed in the split into `_read` and `_write` tools, with the names that replaced it.
 - All request schemas (`TagSchema`, `TriggerSchema`, `VariableSchema`, …).
 - `GTM_API_SCOPES` / `GTM_OAUTH_SCOPES`, `GOOGLE_AUTHORIZE_URL`, `GOOGLE_TOKEN_URL`.
 - `getTagManagerClient(auth)`, `createErrorResponse`, pagination helpers.

@@ -54,7 +54,7 @@ describe.each(["tag", "trigger", "variable"])(
       try {
         for (let page = 1; page <= 10; page++) {
           const result = await harness.client.callTool({
-            name: `gtm_${resource}`,
+            name: `gtm_${resource}_read`,
             arguments: {
               action: "list",
               accountId: "1",
@@ -85,12 +85,12 @@ describe("snapshot correctness", () => {
     let now = Date.now();
     vi.spyOn(Date, "now").mockImplementation(() => now);
     const client = await open();
-    await client.callTool({ name: "gtm_tag", arguments: listArgs });
+    await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     now += LIST_SNAPSHOT_TTL_MS - 1;
-    await client.callTool({ name: "gtm_tag", arguments: listArgs });
+    await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     expect(api.calls).toHaveLength(1);
     now++;
-    await client.callTool({ name: "gtm_tag", arguments: listArgs });
+    await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     expect(api.calls).toHaveLength(2);
   });
 
@@ -98,13 +98,13 @@ describe("snapshot correctness", () => {
     const client = await open();
     for (const fresh of [false, true, false])
       await client.callTool({
-        name: "gtm_tag",
+        name: "gtm_tag_read",
         arguments: { ...listArgs, fresh },
       });
     expect(api.calls).toHaveLength(2);
     for (let index = 0; index < 2; index++)
       await client.callTool({
-        name: "gtm_tag",
+        name: "gtm_tag_read",
         arguments: { ...listArgs, action: "get", tagId: "4" },
       });
     expect(api.calls).toHaveLength(4);
@@ -121,13 +121,13 @@ describe("snapshot correctness", () => {
       auth: { getAccessToken: async () => "token-b" },
     });
     for (const client of [a, b, a, b])
-      await client.callTool({ name: "gtm_tag", arguments: listArgs });
+      await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     expect(api.calls).toHaveLength(2);
     await a.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: { ...listArgs, workspaceId: "other" },
     });
-    await a.callTool({ name: "gtm_trigger", arguments: listArgs });
+    await a.callTool({ name: "gtm_trigger_read", arguments: listArgs });
     expect(api.calls).toHaveLength(4);
   });
 
@@ -141,10 +141,10 @@ describe("snapshot correctness", () => {
         },
       },
     });
-    await client.callTool({ name: "gtm_tag", arguments: listArgs });
+    await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     authorized = false;
     const result = await client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: listArgs,
     });
     expect(result.isError).toBe(true);
@@ -154,9 +154,9 @@ describe("snapshot correctness", () => {
   it("rotates the cache namespace when the credential changes", async () => {
     let token = "token-a";
     const client = await open({ auth: { getAccessToken: async () => token } });
-    await client.callTool({ name: "gtm_tag", arguments: listArgs });
+    await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     token = "token-b";
-    await client.callTool({ name: "gtm_tag", arguments: listArgs });
+    await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     expect(api.calls).toHaveLength(2);
   });
 
@@ -177,10 +177,13 @@ describe("snapshot correctness", () => {
     const client = await open({
       runtime: createGtmRuntime({ observer: (event) => events.push(event) }),
     });
-    const first = client.callTool({ name: "gtm_tag", arguments: listArgs });
+    const first = client.callTool({
+      name: "gtm_tag_read",
+      arguments: listArgs,
+    });
     await vi.waitFor(() => expect(api.calls).toHaveLength(1));
     const second = client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: { ...listArgs, page: 2 },
     });
     await vi.waitFor(() =>
@@ -212,13 +215,19 @@ describe("snapshot correctness", () => {
           : json({});
       const client = await open();
       for (const resource of ["tag", "trigger", "variable"])
-        await client.callTool({ name: `gtm_${resource}`, arguments: listArgs });
+        await client.callTool({
+          name: `gtm_${resource}_read`,
+          arguments: listArgs,
+        });
       await client.callTool({
-        name: "gtm_container",
+        name: "gtm_container_write",
         arguments: { action: "remove", accountId: "1", containerId: "2" },
       });
       for (const resource of ["tag", "trigger", "variable"])
-        await client.callTool({ name: `gtm_${resource}`, arguments: listArgs });
+        await client.callTool({
+          name: `gtm_${resource}_read`,
+          arguments: listArgs,
+        });
       expect(api.calls.filter((call) => call.method === "GET")).toHaveLength(6);
     },
   );
@@ -240,16 +249,19 @@ describe("snapshot correctness", () => {
         return json({ tag: [{ name: "new" }] });
       };
       const client = await open();
-      const pending = client.callTool({ name: "gtm_tag", arguments: listArgs });
+      const pending = client.callTool({
+        name: "gtm_tag_read",
+        arguments: listArgs,
+      });
       await vi.waitFor(() => expect(api.calls).toHaveLength(1));
       await client.callTool({
-        name: "gtm_tag",
+        name: "gtm_tag_write",
         arguments: { ...listArgs, containerId, action: "remove", tagId: "4" },
       });
       release();
       expect((await pending).isError).not.toBe(true);
       const result = await client.callTool({
-        name: "gtm_tag",
+        name: "gtm_tag_read",
         arguments: listArgs,
       });
       expect(JSON.stringify(result.content)).toContain("new");
@@ -268,11 +280,13 @@ describe("snapshot correctness", () => {
     };
     const client = await open();
     expect(
-      (await client.callTool({ name: "gtm_tag", arguments: listArgs })).isError,
+      (await client.callTool({ name: "gtm_tag_read", arguments: listArgs }))
+        .isError,
     ).toBe(true);
     fail = false;
     expect(
-      (await client.callTool({ name: "gtm_tag", arguments: listArgs })).isError,
+      (await client.callTool({ name: "gtm_tag_read", arguments: listArgs }))
+        .isError,
     ).not.toBe(true);
     expect(api.calls).toHaveLength(4);
   });
@@ -286,7 +300,7 @@ describe("snapshot correctness", () => {
     });
     for (let index = 0; index < 2; index++)
       expect(
-        (await client.callTool({ name: "gtm_tag", arguments: listArgs }))
+        (await client.callTool({ name: "gtm_tag_read", arguments: listArgs }))
           .isError,
       ).toBe(true);
     expect(api.calls).toHaveLength(2);
@@ -306,9 +320,10 @@ describe("snapshot correctness", () => {
       runtime: createGtmRuntime({ observer: (event) => events.push(event) }),
     });
     expect(
-      (await client.callTool({ name: "gtm_tag", arguments: listArgs })).isError,
+      (await client.callTool({ name: "gtm_tag_read", arguments: listArgs }))
+        .isError,
     ).not.toBe(true);
-    await client.callTool({ name: "gtm_tag", arguments: listArgs });
+    await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     expect(api.calls).toHaveLength(2);
     expect(
       events
@@ -328,7 +343,7 @@ describe("snapshot correctness", () => {
       const before = api.calls.length;
       for (const workspaceId of ["a", "b", "a"])
         await client.callTool({
-          name: "gtm_tag",
+          name: "gtm_tag_read",
           arguments: { ...listArgs, workspaceId },
         });
       expect(api.calls.length - before).toBe(3);
@@ -349,7 +364,7 @@ describe("snapshot correctness", () => {
       }),
     });
     const result = await client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_write",
       arguments: { ...listArgs, action: "remove", tagId: "4" },
     });
     expect(result.isError).not.toBe(true);
@@ -368,10 +383,13 @@ describe("snapshot correctness", () => {
     const client = await open({
       runtime: createGtmRuntime({ enabled: false }),
     });
-    const pending = client.callTool({ name: "gtm_tag", arguments: listArgs });
+    const pending = client.callTool({
+      name: "gtm_tag_read",
+      arguments: listArgs,
+    });
     await vi.waitFor(() => expect(api.calls).toHaveLength(1));
     await client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_write",
       arguments: { ...listArgs, action: "remove", tagId: "4" },
     });
     release();
@@ -386,7 +404,7 @@ describe("snapshot correctness", () => {
       }),
     });
     for (let index = 0; index < 2; index++)
-      await client.callTool({ name: "gtm_tag", arguments: listArgs });
+      await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     expect(api.calls).toHaveLength(2);
   });
 
@@ -405,17 +423,20 @@ describe("snapshot correctness", () => {
       return json({ tag: [{ name: "new" }] });
     };
     const client = await open();
-    const pending = client.callTool({ name: "gtm_tag", arguments: listArgs });
+    const pending = client.callTool({
+      name: "gtm_tag_read",
+      arguments: listArgs,
+    });
     await vi.waitFor(() => expect(api.calls).toHaveLength(1));
     const fresh = await client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: { ...listArgs, fresh: true },
     });
     expect(JSON.stringify(fresh.content)).toContain("new");
     release();
     expect(JSON.stringify((await pending).content)).toContain("old");
     const cached = await client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: listArgs,
     });
     expect(JSON.stringify(cached.content)).toContain("new");
@@ -424,12 +445,12 @@ describe("snapshot correctness", () => {
 
   it("does not treat listing folder entities as a mutation", async () => {
     const client = await open();
-    await client.callTool({ name: "gtm_tag", arguments: listArgs });
+    await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     await client.callTool({
-      name: "gtm_folder",
+      name: "gtm_folder_read",
       arguments: { ...listArgs, action: "entities", folderId: "5" },
     });
-    await client.callTool({ name: "gtm_tag", arguments: listArgs });
+    await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     expect(api.calls.map((call) => call.method)).toEqual(["GET", "POST"]);
   });
 
@@ -440,12 +461,12 @@ describe("snapshot correctness", () => {
         (server, { auth }): void => containerActions(server, { auth }),
       ],
     });
-    await client.callTool({ name: "gtm_tag", arguments: listArgs });
+    await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     await client.callTool({
-      name: "gtm_container",
+      name: "gtm_container_write",
       arguments: { action: "remove", accountId: "1", containerId: "2" },
     });
-    await client.callTool({ name: "gtm_tag", arguments: listArgs });
+    await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     expect(api.calls.filter((call) => call.method === "GET")).toHaveLength(2);
   });
 
@@ -464,11 +485,14 @@ describe("snapshot correctness", () => {
     };
     const client = await open();
     const mutation = client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_write",
       arguments: { ...listArgs, action: "remove", tagId: "4" },
     });
     await vi.waitFor(() => expect(api.calls).toHaveLength(1));
-    const pending = client.callTool({ name: "gtm_tag", arguments: listArgs });
+    const pending = client.callTool({
+      name: "gtm_tag_read",
+      arguments: listArgs,
+    });
     await vi.waitFor(() => expect(api.calls).toHaveLength(2));
     releaseDelete();
     await mutation;
@@ -476,7 +500,7 @@ describe("snapshot correctness", () => {
     const result = await pending;
     expect(result.isError).not.toBe(true);
     expect(JSON.stringify(result.content)).toContain("listed");
-    await client.callTool({ name: "gtm_tag", arguments: listArgs });
+    await client.callTool({ name: "gtm_tag_read", arguments: listArgs });
     expect(api.calls.filter((call) => call.method === "GET")).toHaveLength(2);
   });
 
@@ -486,7 +510,7 @@ describe("snapshot correctness", () => {
       runtime: createGtmRuntime({ observer: (event) => events.push(event) }),
     });
     await client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: { ...listArgs, fresh: true },
     });
     expect(
@@ -502,7 +526,10 @@ describe("snapshot correctness", () => {
       const getAccessToken = vi.fn(async () => "token");
       const client = await open({ auth: { getAccessToken } });
       for (let index = 0; index < 2; index++)
-        await client.callTool({ name: "gtm_" + resource, arguments: listArgs });
+        await client.callTool({
+          name: `gtm_${resource}_read`,
+          arguments: listArgs,
+        });
       expect(getAccessToken).toHaveBeenCalledTimes(2);
       expect(api.calls).toHaveLength(1);
     },
@@ -515,7 +542,7 @@ describe("snapshot correctness", () => {
     expect(
       (
         await client.callTool({
-          name: "gtm_tag",
+          name: "gtm_tag_read",
           arguments: { ...listArgs, action: "get", tagId: "4" },
         })
       ).isError,
@@ -532,7 +559,7 @@ describe("snapshot correctness", () => {
       );
       const client = await open({ runtime: createGtmRuntime({ backend }) });
       const result = await client.callTool({
-        name: "gtm_tag",
+        name: "gtm_tag_write",
         arguments: { ...listArgs, action: "remove", tagId: "4" },
       });
       expect(result.isError).not.toBe(true);
@@ -562,7 +589,7 @@ describe("snapshot correctness", () => {
         const done = vi.fn();
         const pending = client.callTool(
           {
-            name: "gtm_tag",
+            name: method === "read" ? "gtm_tag_read" : "gtm_tag_write",
             arguments:
               method === "read"
                 ? listArgs
@@ -605,7 +632,7 @@ describe("snapshot correctness", () => {
     vi.useFakeTimers();
     try {
       const pending = client.callTool(
-        { name: "gtm_tag", arguments: listArgs },
+        { name: "gtm_tag_read", arguments: listArgs },
         { timeout: GTM_CACHE_READ_TIMEOUT_MS + 5000 },
       );
       await vi.waitFor(() => expect(api.calls).toHaveLength(1));
@@ -638,7 +665,7 @@ describe("snapshot correctness", () => {
       }),
     });
     const result = await client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: { ...listArgs, page: 2 },
     });
     const payload = JSON.parse((result.content as { text: string }[])[0].text);
@@ -652,7 +679,7 @@ describe("snapshot correctness", () => {
       json({ error: { message: "Unavailable" } }, 503);
     const client = await open();
     const result = await client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_write",
       arguments: {
         ...listArgs,
         action: "create",

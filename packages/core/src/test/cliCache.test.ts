@@ -37,7 +37,7 @@ it.each([undefined, "true", "false"])(
         [1, true],
       ] as const) {
         const result = await client.callTool({
-          name: "gtm_tag",
+          name: "gtm_tag_read",
           arguments: {
             action: "list",
             accountId: "1",

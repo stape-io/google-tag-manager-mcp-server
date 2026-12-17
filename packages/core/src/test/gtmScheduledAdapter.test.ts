@@ -33,7 +33,7 @@ describe("scheduled Google transport", () => {
     api.respond = (): Response =>
       json({ error: { errors: [{ reason: "rateLimitExceeded" }] } }, 403);
     const pending = client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: { ...args, action: "get", tagId: "4" },
     });
     await vi.waitFor(() => expect(api.calls).toHaveLength(1));
@@ -55,7 +55,7 @@ describe("scheduled Google transport", () => {
         headers: { "content-type": "application/json", "retry-after": "60" },
       });
     const result = await client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: { ...args, action: "get", tagId: "4" },
     });
     expect(result.isError).toBe(true);
@@ -79,7 +79,7 @@ describe("scheduled Google transport", () => {
     harnesses.push(harness);
     vi.useFakeTimers({ now: 0 });
     const pending = harness.client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: { ...args, action: "get", tagId: "4" },
     });
     await vi.waitFor(() => expect(entered).toHaveBeenCalled());
@@ -102,7 +102,10 @@ describe("scheduled Google transport", () => {
     const controller = new AbortController();
     const rejected = expect(
       harness.client.callTool(
-        { name: "gtm_tag", arguments: { ...args, action: "get", tagId: "4" } },
+        {
+          name: "gtm_tag_read",
+          arguments: { ...args, action: "get", tagId: "4" },
+        },
         { signal: controller.signal },
       ),
     ).rejects.toBeDefined();
@@ -138,10 +141,10 @@ describe("scheduled Google transport", () => {
       const first = new AbortController();
       const second = new AbortController();
       const one = runtime
-        .startCall(auth, "gtm_tag", "list", first.signal)
+        .startCall(auth, "gtm_tag_read", "list", first.signal)
         .listSnapshot("accounts/1/containers/2/workspaces/3/tags", false);
       const two = runtime
-        .startCall(auth, "gtm_tag", "list", second.signal)
+        .startCall(auth, "gtm_tag_read", "list", second.signal)
         .listSnapshot("accounts/1/containers/2/workspaces/3/tags", false);
       const oneRejected = expect(one).rejects.toBeDefined();
       const twoResult = cancelAll ? expect(two).rejects.toBeDefined() : two;
@@ -173,11 +176,11 @@ describe("scheduled Google transport", () => {
     };
     const pending = Promise.all([
       client.callTool({
-        name: "gtm_tag",
+        name: "gtm_tag_read",
         arguments: { ...args, action: "list" },
       }),
       client.callTool({
-        name: "gtm_tag",
+        name: "gtm_tag_read",
         arguments: { ...args, action: "get", tagId: "4" },
       }),
     ]);
@@ -186,7 +189,7 @@ describe("scheduled Google transport", () => {
     expect((await pending).every((result) => !result.isError)).toBe(true);
     expect(times.map((at) => at - times[0])).toEqual([0, 100, 200]);
     await client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: { ...args, action: "list" },
     });
     expect(api.calls).toHaveLength(3);
@@ -204,7 +207,7 @@ describe("scheduled Google transport", () => {
         : json({ name: "ok" });
     };
     const pending = client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: { ...args, action: "get", tagId: "4" },
     });
     await vi.waitFor(() => expect(api.calls).toHaveLength(1));
@@ -229,7 +232,7 @@ describe("scheduled Google transport", () => {
     const client = await open();
     api.respond = (): Response => json({ error: { message } }, status);
     const result = await client.callTool({
-      name: "gtm_tag",
+      name: "gtm_tag_read",
       arguments: { ...args, action: "get", tagId: "4" },
     });
     expect(result.isError).toBe(true);
@@ -244,7 +247,7 @@ describe("scheduled Google transport", () => {
         throw new TypeError("Connection lost after write committed");
       };
       const result = await client.callTool({
-        name: "gtm_tag",
+        name: "gtm_tag_write",
         arguments: {
           ...args,
           action,

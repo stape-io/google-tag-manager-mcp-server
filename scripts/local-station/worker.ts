@@ -58,7 +58,7 @@ export default {
       const pending = runtime
         .startCall(
           { getAccessToken: async () => props.accessToken },
-          "gtm_tag",
+          "gtm_tag_read",
           "list",
           controller.signal,
         )

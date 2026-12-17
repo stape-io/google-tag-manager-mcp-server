@@ -18,7 +18,7 @@ const request: GtmSnapshotRequest = {
   token: "review-token",
   namespace: "",
   fresh: false,
-  call: { tool: "gtm_tag", action: "list", callId: "review" },
+  call: { tool: "gtm_tag_read", action: "list", callId: "review" },
 };
 afterEach(() => {
   vi.restoreAllMocks();
@@ -169,14 +169,14 @@ it("paces supplied-cache pagination, retries and ordinary calls through the same
     return json({ name: "ordinary get" });
   };
   const list = runtime
-    .startCall(auth, "gtm_tag", "list")
+    .startCall(auth, "gtm_tag_read", "list")
     .listPage(path, false, 1, 20);
   await started;
   await vi.advanceTimersByTimeAsync(5000);
   expect((await list).data.map((item) => item.name)).toEqual(["one", "two"]);
   const client = await getTagManagerClient(
     auth,
-    runtime.startCall(auth, "gtm_tag", "get"),
+    runtime.startCall(auth, "gtm_tag_read", "get"),
   );
   const get = client.accounts.containers.workspaces.tags.get({
     path: `${path}/4`,
@@ -191,6 +191,8 @@ it("paces supplied-cache pagination, retries and ordinary calls through the same
   expect(events.filter((event) => event.event === "retry_wait")).toHaveLength(
     1,
   );
-  await runtime.startCall(auth, "gtm_tag", "list").listPage(path, false, 1, 20);
+  await runtime
+    .startCall(auth, "gtm_tag_read", "list")
+    .listPage(path, false, 1, 20);
   expect(acquire).toHaveBeenCalledTimes(4);
 });

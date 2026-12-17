@@ -11,6 +11,8 @@ import {
   paginateArray,
 } from "../utils/index.js";
 import Schema$ContainerVersionHeader = tagmanager_v2.Schema$ContainerVersionHeader;
+import { READ_ONLY_ANNOTATIONS } from "./toolMetadata.js";
+import { withGtmIdPatterns } from "../schemas/GtmIdSchema.js";
 
 const ITEMS_PER_PAGE = 50;
 
@@ -19,53 +21,59 @@ export const versionHeaderActions = (
   { auth, runtime = getServerGtmRuntime(server) }: GtmToolContext,
 ): void => {
   server.registerTool(
-    "gtm_version_header",
+    "gtm_version_header_read",
     {
-      description: `Performs all container version header operations: list, latest. The 'list' action returns up to ${ITEMS_PER_PAGE} items per page.`,
-      inputSchema: z.object({
-        action: z
-          .enum(["list", "latest"])
-          .describe(
-            "The container version header operation to perform. Must be one of: 'list', 'latest'.",
-          ),
-        accountId: z
-          .string()
-          .describe(
-            "The unique ID of the GTM Account containing the container.",
-          ),
-        containerId: z.string().describe("The unique ID of the GTM Container."),
-        includeDeleted: z
-          .boolean()
-          .optional()
-          .describe(
-            "Whether to also retrieve deleted (archived) versions. Required for 'list' action.",
-          ),
-        page: z
-          .number()
-          .min(1)
-          .default(1)
-          .describe(
-            `Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.`,
-          ),
-        itemsPerPage: z
-          .number()
-          .min(1)
-          .max(ITEMS_PER_PAGE)
-          .default(ITEMS_PER_PAGE)
-          .describe(
-            `Number of items to return per page (1-${ITEMS_PER_PAGE}). Default: ${ITEMS_PER_PAGE}. Use lower values if experiencing response issues.`,
-          ),
-      }),
+      title: "Read GTM version headers",
+      annotations: READ_ONLY_ANNOTATIONS,
+      description: `Reads GTM container version headers (list, latest). Never changes anything. The 'list' action returns up to ${ITEMS_PER_PAGE} items per page.`,
+      inputSchema: z.object(
+        withGtmIdPatterns({
+          action: z
+            .enum(["list", "latest"])
+            .describe(
+              "The container version header operation to perform. Must be one of: 'list', 'latest'.",
+            ),
+          accountId: z
+            .string()
+            .describe(
+              "The unique ID of the GTM Account containing the container.",
+            ),
+          containerId: z
+            .string()
+            .describe("The unique ID of the GTM Container."),
+          includeDeleted: z
+            .boolean()
+            .optional()
+            .describe(
+              "Whether to also retrieve deleted (archived) versions. Required for 'list' action.",
+            ),
+          page: z
+            .number()
+            .min(1)
+            .default(1)
+            .describe(
+              `Page number for pagination (starts from 1). Each page contains up to itemsPerPage items.`,
+            ),
+          itemsPerPage: z
+            .number()
+            .min(1)
+            .max(ITEMS_PER_PAGE)
+            .default(ITEMS_PER_PAGE)
+            .describe(
+              `Number of items to return per page (1-${ITEMS_PER_PAGE}). Default: ${ITEMS_PER_PAGE}. Use lower values if experiencing response issues.`,
+            ),
+        }),
+      ),
     },
     async (
       { action, accountId, containerId, includeDeleted, page, itemsPerPage },
       extra,
     ) => {
-      log(`Running tool: gtm_version_header with action ${action}`);
+      log(`Running tool: gtm_version_header_read with action ${action}`);
 
       const invocation = runtime.startCall(
         auth,
-        "gtm_version_header",
+        "gtm_version_header_read",
         action,
         getGtmRequestSignal(extra),
       );
