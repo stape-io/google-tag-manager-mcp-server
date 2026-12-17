@@ -186,7 +186,7 @@ export const builtInVariableActions = (
           const response =
             await tagmanager.accounts.containers.workspaces.built_in_variables.revert(
               {
-                path: `accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/built_in_variables`,
+                path: `accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}`,
                 type,
               },
             );

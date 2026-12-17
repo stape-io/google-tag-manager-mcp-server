@@ -102,7 +102,7 @@ it("registers the v2 tool set on a v1 McpServer, as /sse does", async () => {
   // Same failure mode, at dispatch: a missing required argument must be
   // rejected by zod validation before any real network call is attempted.
   const result = await client.callTool({
-    name: "gtm_container_read",
+    name: "gtm_workspace_read",
     arguments: { action: "get" },
   });
   expect(result.isError).toBe(true);

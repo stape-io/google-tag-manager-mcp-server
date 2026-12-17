@@ -13,6 +13,8 @@ Each GTM resource has a `_read` tool that never changes anything and a `_write` 
 
 Navigate top-down: `gtm_account_read` list → `gtm_container_read` list → `gtm_workspace_read` list → entities in that workspace.
 
+If the user gives a GTM ID (`GTM-ABC123`), skip the account and container lists: `gtm_container_read` `lookup` with `tagId` returns the numeric `accountId` and `containerId`.
+
 ## Rules
 
 1. **Read the guide first.** Call `gtm_guide` with the topic that matches the task (`safeEditing`, `naming`, `audit`, `trackingPlan`, `consentMode`, `serverSide`) before planning changes.
