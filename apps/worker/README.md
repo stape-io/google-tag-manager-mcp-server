@@ -4,9 +4,9 @@ The HTTP and SSE handlers use `GtmReadCache` through the `GTM_READ_CACHE` Durabl
 
 Snapshots and pending scans live in memory. Eviction causes a cache miss; no Google credential or snapshot is written to Durable Object storage. When the object is unreachable, or its read deadline expires with scheduling enabled, list reads return an error. A failed or timed-out cache delivery does not trigger a fallback scan. Completed pages refresh a 30-second inactivity window for sharing a scan. After 30 seconds without a completed page, later readers can start a replacement while existing readers continue waiting. Scheduled scans also stop admitting new readers when less than 25 seconds remains in their producer budget. Automatic replacements can reuse the first completed result in their active scan family and stop redundant pagination. Fresh reads and mutation/clear invalidation establish separate families; older scans cannot supply those results or overwrite newer snapshots. Cancellation of redundant scans after successful reuse does not count as user queue cancellation. The object returns only the requested page and exact totals to the Worker, including on cache hits. The default lifetime and retention limits are defined in [`listSnapshotCache.ts`](../../packages/core/src/utils/listSnapshotCache.ts). Account-side edits and permission changes can remain invisible until expiry; `fresh: true` bypasses stored snapshots. Mutation invalidation is deliberately conservative: it clears every snapshot for that Google user and OAuth configuration, across MCP clients.
 
-The default and `io` environments disable caching; `dev` enables it. Setting `GTM_SNAPSHOT_CACHE_ENABLED` to `false` bypasses the hosted cache while preserving usage events. An enabled environment requires the `GTM_READ_CACHE` binding and the `GtmReadCache` migration in [`wrangler.jsonc`](wrangler.jsonc).
+Caching is enabled in every environment: the default (`.ai`), `dev` and `io`. Setting `GTM_SNAPSHOT_CACHE_ENABLED` to `false` bypasses the hosted cache while preserving usage events. An enabled environment requires the `GTM_READ_CACHE` binding and the `GtmReadCache` migration in [`wrangler.jsonc`](wrangler.jsonc).
 
-A merge to `main` triggers the [.ai production deployment](../../.github/workflows/release.yml). The Durable Object migration and Analytics Engine binding deploy with caching disabled; usage events are active independently of the cache flag. Production accounts require Analytics Engine to be enabled. Bundle dry runs validate configuration and bundling, but do not verify account provisioning or ingestion. The `.io` production deployment is selected explicitly in the release workflow.
+A merge to `main` that changes the Worker, core or the build triggers the [.io production deployment](../../.github/workflows/release.yml). The Durable Object migrations and the Analytics Engine binding deploy whatever the cache flag says; usage events are active independently of it. Production accounts require Analytics Engine to be enabled. Bundle dry runs validate configuration and bundling, but do not verify account provisioning or ingestion. The shut-down `.ai` host is deployed only when selected explicitly in the release workflow.
 
 The [production rollout runbook](../../docs/gtm-production-rollout.md) covers the
 release owner's account-readiness checks, telemetry verification, staged cache
@@ -111,9 +111,9 @@ bounded cleanup. Snapshot byte accounting uses per-entity UTF-8 sizes with early
 rejection above the byte cap rather than allocating a second full-snapshot string.
 
 QA must run against the reviewed branch before merge. Merging into `main`
-triggers the `.ai` production deployment workflow, including both new object
+triggers the `.io` production deployment workflow, including both new object
 migrations and the Analytics Engine binding even with caching/scheduling disabled.
-Feature flags are not a deployment gate. The `.io` deployment remains explicit.
+Feature flags are not a deployment gate. The `.ai` deployment remains explicit.
 
 Deadline failures retain the preceding upstream network/quota error as cause
 and message context when available. The deadline or admission error remains the

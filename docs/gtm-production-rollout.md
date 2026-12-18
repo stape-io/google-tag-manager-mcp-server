@@ -27,11 +27,20 @@ production Google OAuth client. Their Durable Object namespaces, OAuth stores
 and Analytics Engine datasets are separate. The `dev` environment has its own
 configuration and must not be used as a source of production credentials.
 
-The `Release to Production` workflow automatically deploys `.ai` when a matching
+The `Release to Production` workflow automatically deploys `.io` when a matching
 change reaches `main`. Binding and migration changes deploy even with cache and
-scheduler flags disabled. `.io` requires an
-explicit workflow dispatch. Manual dispatch accepts `ai`, `io` or `both`; it has
-no feature-flag inputs. `both` runs the deployments sequentially, not atomically.
+scheduler flags disabled. `.ai`, which is shut down, requires an explicit
+workflow dispatch. Manual dispatch accepts `io` (the default), `ai` or `both`
+and has no feature-flag inputs. Run it from `main`. A dispatch uses the workflow
+file of the branch it runs from: a branch that contains the `main`-only check
+skips the deploy, but a branch cut before it deploys its own code. Only
+restricting the `production` environment to `main` in the repository settings
+stops that. `.ai` runs no GTM tools, but it still refreshes and revokes existing
+grants: after a change to sign-in, sign-out or a dependency, dispatch the
+workflow with `environment=ai`. Each deploy runs the tests first. Deploys run
+one at a time and later ones wait, though GitHub doesn't guarantee their order.
+A re-run deploys the run's original commit, which can be older than what is
+live. `both` deploys `.io`, then `.ai`, sequentially, not atomically.
 
 Keep both production feature flags disabled for the initial deployment. Later
 enablement belongs in a reviewed configuration change to
@@ -57,16 +66,17 @@ as the persistent configuration. Environment variables are
       quota, including CLIs. Reserve capacity for their usage before allocating
       the two hosted budgets.
 - [ ] Confirm the initial production configuration leaves both feature flags
-      disabled and acknowledge that merge still triggers the `.ai` deployment.
+      disabled and acknowledge that merge still triggers the `.io` deployment.
 - [ ] Name the release owner, observation window and person responsible for
       reducing traffic or rolling back if checks fail.
 
 ## Initial deployment: verify telemetry before enabling features
 
-1. After the authorized merge and automatic `.ai` deployment, inspect the deployed
+1. After the authorized merge and automatic `.io` deployment, inspect the deployed
    revision, `GTM_USAGE`, `GTM_READ_CACHE`, `GTM_REQUEST_COORDINATOR` and their
-   migrations. Dispatch the release workflow for `.io` at the same reviewed
-   revision, then perform the same checks there.
+   migrations. Dispatch the release workflow for `.ai` before anything else
+   merges, because a dispatch deploys the current tip of `main`, then perform
+   the same checks there.
 2. Read each environment's `GTM_USAGE` dataset name from `wrangler.jsonc` and match
    the deployed binding in the corresponding Cloudflare account. A dataset need
    not exist before its first write: Analytics Engine
@@ -107,8 +117,9 @@ over the same UTC interval and combine their results when assessing production.
 
 ## Enable cache first
 
-Set `GTM_SNAPSHOT_CACHE_ENABLED` to the string `"true"` in the default `vars`,
-deploy `.ai` and verify it before repeating in `env.io.vars` and deploying `.io`.
+Set `GTM_SNAPSHOT_CACHE_ENABLED` to the string `"true"` in `env.io.vars` and
+merge, which deploys `.io`. Verify it before repeating in the default `vars` and
+dispatching the workflow for `.ai`.
 Keep scheduling disabled during this stage. Cache alone does not limit traffic.
 
 Read the same tag, trigger or variable list twice using the same user/client,
@@ -131,10 +142,9 @@ runtime configuration; reconnect them and verify the new behavior.
 Verify that a GTM tool call on `.ai` returns the move notice and check for zero
 `google_attempt` events in its Analytics Engine dataset. Confirm the effective
 project rate and remaining daily capacity, including other quota consumers,
-before deploying the `.io` budget through `Release to Production` with
-`environment=io`. The hosted budget of 48 requests per minute leaves 20% nominal
-headroom against the project rate of 60 requests per minute recorded for the
-rollout.
+before merging a change to the `.io` budget, because the merge deploys it. The
+hosted budget of 48 requests per minute leaves 20% nominal headroom against the
+project rate of 60 requests per minute recorded for the rollout.
 
 Compare `.io` queue rejections, queue wait times, and Google quota errors before
 and after deployment. Check daily usage in GCP because the scheduler paces
@@ -142,10 +152,10 @@ requests across seconds and has no daily limit.
 
 The default `vars.GTM_REQUEST_INTERVAL_MS` sets the fallback pacing for `.ai`.
 Before restoring GTM traffic on `.ai`, recheck the project quotas and choose
-separate shares. The prior equal split uses 2500 ms on each host. Deploy the
-reduced `.io` share through `Release to Production` with `environment=io` and
-verify it is active before merging the `.ai` reactivation. A merge to `main`
-deploys `.ai`.
+separate shares. The prior equal split uses 2500 ms on each host. Merge the
+reduced `.io` share first, which deploys `.io`, and verify it is active. Then
+deploy the `.ai` reactivation through `Release to Production` with
+`environment=ai`. A merge to `main` does not deploy `.ai`.
 
 ### When both hosts send GTM requests
 
