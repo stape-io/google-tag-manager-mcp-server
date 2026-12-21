@@ -1,3 +1,4 @@
+import { REMOVED_TOOLS } from "google-tag-manager-mcp-core";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { McpServer as McpServerV1 } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -413,12 +414,45 @@ describe("before the cutover", () => {
     expect(JSON.stringify(result)).not.toContain("Notice from Stape");
   });
 
+  it("names the replacements of a removed tool on the .ai deployment", async () => {
+    const env = oldDeployment();
+    const { access_token } = await signIn(env);
+
+    const { result } = await callTool(env, access_token, "gtm_tag", {
+      action: "list",
+    });
+
+    expect(result).not.toHaveProperty("isError");
+    expect(JSON.stringify(result?.content)).toContain("gtm_tag_read");
+    expect(JSON.stringify(result?.content)).toContain("gtm_tag_write");
+    expect(lastText(result?.content)).toEqual({
+      type: "text",
+      text: TOOL_NOTICE,
+    });
+  });
+
+  it("doesn't serve removed tool names on the .io deployment", async () => {
+    const env = newDeployment();
+    const { access_token } = await signIn(env);
+
+    const { result } = await callTool(env, access_token, "gtm_tag", {
+      action: "list",
+    });
+
+    expect(result?.content ?? []).toEqual([]);
+  });
+
   // Documented gap: the SDK rejects these before the wrapper runs.
   it("sends invalid-argument errors without the notice", async () => {
     const env = oldDeployment();
     const { access_token } = await signIn(env);
 
-    const { result } = await callTool(env, access_token, "gtm_account", {});
+    const { result } = await callTool(
+      env,
+      access_token,
+      "gtm_account_read",
+      {},
+    );
 
     expect(result?.isError).toBe(true);
     expect(JSON.stringify(result)).toContain("Input validation error");
@@ -489,6 +523,20 @@ describe("after the cutover", () => {
     expect(google).not.toHaveBeenCalled();
   });
 
+  it("answers a removed tool name with the moved notice", async () => {
+    const env = oldDeployment();
+    const { access_token } = await signInBeforeCutover(env);
+    google.mockClear();
+
+    const { result } = await callTool(env, access_token, "gtm_version", {
+      action: "publish",
+    });
+
+    expect(result).not.toHaveProperty("isError");
+    expect(result?.content).toEqual([{ type: "text", text: MOVED_NOTICE }]);
+    expect(google).not.toHaveBeenCalled();
+  });
+
   it("still lists every tool, without input schemas", async () => {
     const listed = async (env: Env): Promise<McpTool[]> => {
       const { access_token } = await signInBeforeCutover(env);
@@ -501,8 +549,12 @@ describe("after the cutover", () => {
     const old = await listed(oldDeployment());
     const current = await listed(newDeployment());
 
-    expect(old.map((tool) => tool.name)).toEqual(
-      current.map((tool) => tool.name),
+    // The old host also answers the names removed in 7.0, with the notice.
+    expect(old.map((tool) => tool.name).sort()).toEqual(
+      [
+        ...current.map((tool) => tool.name),
+        ...Object.keys(REMOVED_TOOLS),
+      ].sort(),
     );
     for (const tool of old) {
       expect(tool.inputSchema).toEqual({ type: "object", properties: {} });
@@ -513,7 +565,12 @@ describe("after the cutover", () => {
     const env = oldDeployment();
     const { access_token } = await signInBeforeCutover(env);
 
-    const { result } = await callTool(env, access_token, "gtm_account", {});
+    const { result } = await callTool(
+      env,
+      access_token,
+      "gtm_account_read",
+      {},
+    );
 
     expect(result).not.toHaveProperty("isError");
     expect(result?.content).toEqual([{ type: "text", text: MOVED_NOTICE }]);
@@ -542,7 +599,12 @@ describe("after the cutover", () => {
     const env = newDeployment();
     const { access_token } = await signIn(env);
 
-    const { result } = await callTool(env, access_token, "gtm_account", {});
+    const { result } = await callTool(
+      env,
+      access_token,
+      "gtm_account_read",
+      {},
+    );
 
     expect(result?.isError).toBe(true);
     expect(JSON.stringify(result)).toContain("Input validation error");
@@ -777,7 +839,7 @@ describe("/sse, through the real init()", () => {
       // Documented gap: this server was built before the cutover, so the SDK
       // still validates and rejects bad arguments without the notice.
       const invalid = await client.callTool({
-        name: "gtm_account",
+        name: "gtm_account_read",
         arguments: {},
       });
 
@@ -803,7 +865,7 @@ describe("/sse, through the real init()", () => {
       }
 
       const result = await client.callTool({
-        name: "gtm_account",
+        name: "gtm_account_read",
         arguments: {},
       });
 

@@ -31,6 +31,7 @@ export * from "./folderActions.js";
 export * from "./gtagConfigActions.js";
 export * from "./guideActions.js";
 export * from "./tagActions.js";
+export * from "./toolMetadata.js";
 export * from "./templateActions.js";
 export * from "./transformationActions.js";
 export * from "./triggerActions.js";

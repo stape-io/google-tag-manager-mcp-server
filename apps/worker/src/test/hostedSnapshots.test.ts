@@ -52,7 +52,7 @@ const props = {
 async function call(
   args: Record<string, unknown>,
   grant = props,
-  name = "gtm_tag",
+  name = "gtm_tag_read",
   workerEnv = env,
 ): Promise<ToolReply> {
   const handler = createMcpApiHandler(workerEnv);
@@ -173,7 +173,7 @@ describe("hosted snapshot cache", () => {
     const path = "accounts/1/containers/2/workspaces/3/tags";
     try {
       const pending = runtime
-        .startCall(auth, "gtm_tag", "list")
+        .startCall(auth, "gtm_tag_read", "list")
         .listPage(path, false, 1, 20);
       await vi.advanceTimersByTimeAsync(1);
       await started;
@@ -185,7 +185,7 @@ describe("hosted snapshot cache", () => {
       expect(deadlines[0]).toBe(25_000);
       expect(deadlines[8]).toBe(53_700);
       await runtime
-        .startCall(auth, "gtm_tag", "list")
+        .startCall(auth, "gtm_tag_read", "list")
         .listPage(path, false, 1, 20);
       expect(google).toHaveBeenCalledTimes(9);
     } finally {
@@ -208,12 +208,12 @@ describe("hosted snapshot cache", () => {
     const path = "accounts/1/containers/2/workspaces/3/tags";
     try {
       const first = createHostedGtmRuntime(env, props)
-        .startCall(auth, "gtm_tag", "list")
+        .startCall(auth, "gtm_tag_read", "list")
         .listPage(path, false, 1, 20);
       await vi.waitFor(() => expect(google).toHaveBeenCalledTimes(1));
       await vi.advanceTimersByTimeAsync(30_000);
       const second = createHostedGtmRuntime(env, props)
-        .startCall(auth, "gtm_tag", "list")
+        .startCall(auth, "gtm_tag_read", "list")
         .listPage(path, false, 1, 20);
       await vi.waitFor(() => expect(google).toHaveBeenCalledTimes(2));
       releases[0](Response.json({ tag: [{ name: "completed original" }] }));
@@ -225,7 +225,7 @@ describe("hosted snapshot cache", () => {
       releases[1](Response.json({ tag: [], nextPageToken: "unused" }));
       await vi.advanceTimersByTimeAsync(0);
       const cached = await createHostedGtmRuntime(env, props)
-        .startCall(auth, "gtm_tag", "list")
+        .startCall(auth, "gtm_tag_read", "list")
         .listPage(path, false, 1, 20);
       expect(cached.data[0].name).toBe("completed original");
       expect(google).toHaveBeenCalledTimes(2);
@@ -291,7 +291,7 @@ describe("hosted snapshot cache", () => {
     await call(
       { ...args, action: "sync" },
       { ...props, clientId: "client-2" },
-      "gtm_workspace",
+      "gtm_workspace_write",
     );
     await call(args);
     expect(google).toHaveBeenCalledTimes(3);
@@ -320,7 +320,7 @@ describe("hosted snapshot cache", () => {
         }),
       },
     } as unknown as Env;
-    const result = await call(args, props, "gtm_tag", unreachable);
+    const result = await call(args, props, "gtm_tag_read", unreachable);
     expect(result.result?.isError).toBe(true);
     expect(google).toHaveBeenCalledTimes(0);
   });
@@ -351,12 +351,12 @@ describe("hosted snapshot cache", () => {
     const auth = { getAccessToken: async (): Promise<string> => "token" };
     await expect(
       runtime
-        .startCall(auth, "gtm_tag", "list")
+        .startCall(auth, "gtm_tag_read", "list")
         .listSnapshot("accounts/1/containers/2/workspaces/3/tags", false),
     ).rejects.toThrow("unavailable");
     for (let index = 0; index < 2; index++)
       await runtime
-        .startCall(auth, "gtm_tag", "list")
+        .startCall(auth, "gtm_tag_read", "list")
         .listSnapshot("accounts/1/containers/2/workspaces/3/tags", false);
     expect(google).toHaveBeenCalledTimes(1);
   });
@@ -365,8 +365,8 @@ describe("hosted snapshot cache", () => {
     const google = vi.fn(async () => Response.json({}));
     vi.stubGlobal("fetch", google);
     const disabled = { ...env, GTM_SNAPSHOT_CACHE_ENABLED: "false" };
-    await call(args, props, "gtm_tag", disabled);
-    await call(args, props, "gtm_tag", disabled);
+    await call(args, props, "gtm_tag_read", disabled);
+    await call(args, props, "gtm_tag_read", disabled);
     expect(google).toHaveBeenCalledTimes(2);
     expect(objects.size).toBe(0);
   });
@@ -386,8 +386,8 @@ describe("hosted snapshot cache", () => {
       const google = vi.fn(async () => Response.json({ tag: [] }));
       vi.stubGlobal("fetch", google);
 
-      const first = await call(args, grant, "gtm_tag", workerEnv);
-      const second = await call(args, grant, "gtm_tag", workerEnv);
+      const first = await call(args, grant, "gtm_tag_read", workerEnv);
+      const second = await call(args, grant, "gtm_tag_read", workerEnv);
       expect(first.result?.isError).not.toBe(true);
       expect(second.result?.isError).not.toBe(true);
       expect(second.result?.content).toHaveLength(
@@ -400,7 +400,7 @@ describe("hosted snapshot cache", () => {
 
       const signedOut = await call({}, grant, "gtm_remove_session", workerEnv);
       expect(signedOut.result?.isError).not.toBe(true);
-      await call(args, grant, "gtm_tag", workerEnv);
+      await call(args, grant, "gtm_tag_read", workerEnv);
       expect(google).toHaveBeenCalledTimes(2);
     },
   );

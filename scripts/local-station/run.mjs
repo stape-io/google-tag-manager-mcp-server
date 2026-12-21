@@ -155,24 +155,24 @@ try {
     containerId: "2",
     workspaceId: "3",
   };
-  const first = await call("gtm_tag", args);
+  const first = await call("gtm_tag_read", args);
   assert.equal(JSON.parse(first.content[0].text).pagination.totalItems, 40);
   assert.equal(calls.length, 2, "first scan fetches two upstream pages");
-  const second = await call("gtm_tag", { ...args, page: 2 });
+  const second = await call("gtm_tag_read", { ...args, page: 2 });
   assert.equal(JSON.parse(second.content[0].text).data[0].name, "20");
   assert.equal(
     calls.length,
     2,
     "separate HTTP request reuses the Durable Object snapshot",
   );
-  await call("gtm_tag", args, "user-2");
+  await call("gtm_tag_read", args, "user-2");
   assert.equal(
     calls.length,
     4,
     "a separate Google user has an isolated snapshot",
   );
-  await call("gtm_workspace", { ...args, action: "sync" });
-  await call("gtm_tag", args);
+  await call("gtm_workspace_write", { ...args, action: "sync" });
+  await call("gtm_tag_read", args);
   assert.equal(
     calls.length,
     7,
@@ -182,7 +182,7 @@ try {
   await Promise.all(
     Array.from({ length: 6 }, (_, index) =>
       call(
-        "gtm_tag",
+        "gtm_tag_read",
         {
           ...args,
           action: "get",
@@ -202,7 +202,7 @@ try {
   );
   const beforeSlowCoordinator = calls.length;
   await call(
-    "gtm_tag",
+    "gtm_tag_read",
     { ...args, action: "get", tagId: "slow-coordinator" },
     "user-1",
     false,
@@ -214,7 +214,7 @@ try {
     "a 100ms permit interval works with 200ms coordinator delivery",
   );
   const rateStart = calls.length;
-  await call("gtm_tag", { ...args, action: "get", tagId: "rate" });
+  await call("gtm_tag_read", { ...args, action: "get", tagId: "rate" });
   const rate = calls.slice(rateStart);
   assert.equal(
     rate.length,
@@ -225,7 +225,7 @@ try {
   for (const tagId of ["daily", "denied", "uncertain"]) {
     const start = calls.length;
     await call(
-      "gtm_tag",
+      tagId === "uncertain" ? "gtm_tag_write" : "gtm_tag_read",
       { ...args, action: tagId === "uncertain" ? "remove" : "get", tagId },
       "user-1",
       true,

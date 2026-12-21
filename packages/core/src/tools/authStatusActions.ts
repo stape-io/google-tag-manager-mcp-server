@@ -6,6 +6,7 @@ import {
   getUnauthorizedHint,
   log,
 } from "../utils/index.js";
+import { READ_ONLY_ANNOTATIONS } from "./toolMetadata.js";
 
 const TOKEN_INFO_URL = "https://oauth2.googleapis.com/tokeninfo";
 const TOKEN_INFO_TIMEOUT_MS = 10_000;
@@ -23,6 +24,8 @@ export const authStatusActions = (
   server.registerTool(
     "gtm_auth_status",
     {
+      title: "Check GTM sign-in status",
+      annotations: READ_ONLY_ANNOTATIONS,
       description:
         "Diagnoses this server's Google credentials: whether an access token can be obtained, whether Google accepts it, which Tag Manager scopes it grants and how long until it expires. Call it when other GTM tools fail with 401/403 errors, before retrying. Never returns the token itself and makes no Tag Manager API calls.",
     },

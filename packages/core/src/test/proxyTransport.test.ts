@@ -34,7 +34,7 @@ it("preserves HTTPS_PROXY for ordinary GTM calls and snapshot scans", async () =
     "const [a, b] = InMemoryTransport.createLinkedPair();",
     "await Promise.all([client.connect(a), server.connect(b)]);",
     "const results = [];",
-    "for (const action of ['get', 'list']) results.push(await client.callTool({ name: 'gtm_tag', arguments: { action, accountId: '1', containerId: '2', workspaceId: '3', tagId: '4' } }));",
+    "for (const action of ['get', 'list']) results.push(await client.callTool({ name: 'gtm_tag_read', arguments: { action, accountId: '1', containerId: '2', workspaceId: '3', tagId: '4' } }));",
     "console.log(JSON.stringify(results.map(result => result.isError)));",
     "await client.close(); await server.close();",
   ].join("\n");

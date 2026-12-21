@@ -3,10 +3,10 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { McpServer as McpServerV2 } from "@modelcontextprotocol/server";
-import { registerGtmTools } from "google-tag-manager-mcp-core";
 import { expect, it } from "vitest";
 import { McpAgentPropsModel } from "../models/McpAgentModel";
-import { removeMCPServerData } from "../tools/removeMCPServerData";
+import { registerWorkerTools } from "../tools/registerWorkerTools";
+import { ENV, listMcpTools } from "./mcpRoute";
 
 /**
  * `/sse` runs on `McpAgent`, which is feature-frozen on SDK v1, so its
@@ -34,12 +34,11 @@ it("registers the v2 tool set on a v1 McpServer, as /sse does", async () => {
 
   const legacyServer = server as unknown as McpServerV2;
 
-  registerGtmTools(legacyServer, {
+  // The same wiring `GoogleTagManagerMCPServer.init()` runs for `/sse`.
+  registerWorkerTools(legacyServer, ENV, {
     auth: { getAccessToken: async () => "t" },
-  });
-  removeMCPServerData(legacyServer, {
     props,
-    // Registration only; the tool is never called here.
+    // Registration only; sign-out is never called here.
     oauth: {} as OAuthHelpers,
   });
 
@@ -54,7 +53,28 @@ it("registers the v2 tool set on a v1 McpServer, as /sse does", async () => {
 
   const { tools } = await client.listTools();
 
-  expect(tools.length).toBeGreaterThanOrEqual(21);
+  expect(tools).toHaveLength(37);
+
+  // Titles and annotations must survive v1's tools/list exactly as `/mcp`
+  // serves them, or a client on `/sse` loses the read/write distinction.
+  const metadata = (
+    list: { name: string; title?: string; annotations?: unknown }[],
+  ): Record<string, unknown> =>
+    Object.fromEntries(
+      list.map(({ name, title, annotations }) => [
+        name,
+        { title, annotations },
+      ]),
+    );
+  expect(metadata(tools)).toEqual(metadata(await listMcpTools()));
+  expect(
+    tools.find((tool) => tool.name === "gtm_remove_session")?.annotations,
+  ).toEqual({
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: false,
+  });
   expect(tools.map((tool) => tool.name)).toContain("gtm_remove_session");
   expect(tools.map((tool) => tool.name)).toContain("gtm_auth_status");
 
@@ -73,7 +93,7 @@ it("registers the v2 tool set on a v1 McpServer, as /sse does", async () => {
 
   // The failure mode worth catching: v1 silently turning a v2-shaped
   // `inputSchema` into an empty/degenerate JSON Schema.
-  const account = tools.find((tool) => tool.name === "gtm_account");
+  const account = tools.find((tool) => tool.name === "gtm_container_read");
 
   expect(Object.keys(account?.inputSchema?.properties ?? {})).toContain(
     "action",
@@ -82,7 +102,7 @@ it("registers the v2 tool set on a v1 McpServer, as /sse does", async () => {
   // Same failure mode, at dispatch: a missing required argument must be
   // rejected by zod validation before any real network call is attempted.
   const result = await client.callTool({
-    name: "gtm_account",
+    name: "gtm_workspace_read",
     arguments: { action: "get" },
   });
   expect(result.isError).toBe(true);

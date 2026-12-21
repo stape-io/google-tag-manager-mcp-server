@@ -18,3 +18,4 @@ export * from "./UserPermissionSchema.js";
 export * from "./VariableSchema.js";
 export * from "./WorkspaceSchema.js";
 export * from "./ZoneSchema.js";
+export * from "./GtmIdSchema.js";

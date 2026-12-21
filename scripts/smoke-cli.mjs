@@ -77,11 +77,17 @@ function parseMessages({ code, stdout, stderr }, label) {
 }
 
 function assertToolset(tools, label) {
-  assert.ok(
-    tools.length >= 20,
-    `[${label}] expected at least 20 tools, got ${tools.length}`,
+  assert.equal(
+    tools.length,
+    36,
+    `[${label}] expected 36 tools, got ${tools.length}`,
   );
-  for (const name of ["gtm_account", "gtm_tag", "gtm_workspace"]) {
+  for (const name of [
+    "gtm_account_read",
+    "gtm_tag_read",
+    "gtm_tag_write",
+    "gtm_workspace_read",
+  ]) {
     assert.ok(
       tools.some((tool) => tool.name === name),
       `[${label}] missing tool ${name}`,

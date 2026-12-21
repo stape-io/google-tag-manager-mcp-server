@@ -16,7 +16,7 @@ const request: GtmSnapshotRequest = {
   token: "review-token",
   namespace: "",
   fresh: false,
-  call: { tool: "gtm_tag", action: "list", callId: "first" },
+  call: { tool: "gtm_tag_read", action: "list", callId: "first" },
 };
 const harnesses: McpHarness[] = [];
 afterEach(async () => {
@@ -223,7 +223,7 @@ describe("snapshot mutation and isolation safety", () => {
       harnesses.push(harness);
       vi.useFakeTimers();
       const pending = harness.client.callTool({
-        name: "gtm_tag",
+        name: "gtm_tag_write",
         arguments: {
           action: "remove",
           accountId: "1",
@@ -276,7 +276,7 @@ describe("snapshot mutation and isolation safety", () => {
       harnesses.push(harness);
       vi.useFakeTimers();
       const pending = harness.client.callTool({
-        name: "gtm_tag",
+        name: "gtm_tag_write",
         arguments: {
           action: "remove",
           accountId: "1",

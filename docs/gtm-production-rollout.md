@@ -72,7 +72,7 @@ as the persistent configuration. Environment variables are
    not exist before its first write: Analytics Engine
    [creates it automatically](https://developers.cloudflare.com/analytics/analytics-engine/get-started/).
 3. Complete OAuth on each host and make a small read-only Google call, such as
-   `gtm_workspace` with action `get` in the approved workspace. Confirm both the
+   `gtm_workspace_read` with action `get` in the approved workspace. Confirm both the
    response and new `tool_call` / `google_attempt` events. Authentication alone
    does not prove Google access or telemetry ingestion.
 4. Query through the account's Analytics Engine interface or SQL API. The SQL API
