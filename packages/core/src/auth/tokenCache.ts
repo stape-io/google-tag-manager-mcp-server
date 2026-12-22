@@ -44,6 +44,8 @@ type TokenEndpointResponse = {
   error_description?: string;
 };
 
+const TOKEN_REQUEST_TIMEOUT_MS = 10_000;
+
 export async function requestGoogleToken(
   tokenUrl: string,
   params: Record<string, string>,
@@ -52,6 +54,9 @@ export async function requestGoogleToken(
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams(params).toString(),
+    // Without a deadline a stalled token endpoint leaves the shared in-flight
+    // refresh pending forever, and every later tool call waits on it.
+    signal: AbortSignal.timeout(TOKEN_REQUEST_TIMEOUT_MS),
   });
 
   const body = (await response
