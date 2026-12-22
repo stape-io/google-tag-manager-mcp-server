@@ -514,7 +514,7 @@ Versions and changelogs are managed with [Changesets](https://github.com/changes
 npm run changeset
 ```
 
-On merge to `main` the release workflow opens a "Version Packages" PR; merging that PR publishes to npm, core first and then the CLI that depends on it. The Worker is private and never published — it deploys from `main` on every push.
+On merge to `main` the release workflow opens a "Version Packages" PR; merging that PR publishes to npm, core first and then the CLI that depends on it. The Worker is private and never published — a push to `main` that changes the Worker, core or the build deploys it to `gtm-mcp.stape.io`.
 
 ## Development
 

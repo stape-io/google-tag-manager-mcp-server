@@ -4,7 +4,7 @@ This guide covers local verification and live checks for list caching, request
 scheduling and quota retries. Local tests use fake Google responses; OAuth,
 Google quota behavior and Analytics Engine ingestion require a deployment.
 
-Matching changes merged to `main` trigger the `.ai` production deployment,
+Matching changes merged to `main` trigger the `.io` production deployment,
 including Durable Object migrations and the Analytics Engine binding even when
 feature flags are disabled. See the [production rollout](gtm-production-rollout.md)
 for readiness checks, static quota allocation and rollback.
