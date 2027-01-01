@@ -15,7 +15,19 @@ permissions:
   id-token: write
 
 jobs:
+  require-main:
+    name: Require the main branch
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Stop unless the run started from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Production releases run only from main. This run started from ${GITHUB_REF}."
+          exit 1
+
   release:
+    needs: require-main
     if: ${{ github.actor != 'stape-releaser[bot]' }}
     runs-on: ubuntu-latest
     environment: production
