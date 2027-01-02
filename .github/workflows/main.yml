@@ -35,21 +35,12 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
 
-      - name: "Load secrets from 1Password"
-        uses: 1password/load-secrets-action@v5
-        with:
-          export-env: true
-        env:
-          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
-          RELEASER_APP_ID: op://github-actions-shared/releaser/app_id
-          RELEASER_APP_KEY: op://github-actions-shared/releaser/app_key
-
       - name: Create GitHub App token
         id: gh_app
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ env.RELEASER_APP_ID }}
-          private-key: ${{ env.RELEASER_APP_KEY }}
+          app-id: ${{ secrets.RELEASER_APP_ID }}
+          private-key: ${{ secrets.RELEASER_APP_KEY }}
 
       - uses: changesets/action@v1
         with:
